@@ -64,6 +64,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
         Medicine(
           profileId: widget.profileId ??
               (state.profiles.isNotEmpty ? state.profiles.first.id! : 0),
+          refillDays: state.defaultRefillDays,
         );
     _name = TextEditingController(text: _m.name);
     _purpose = TextEditingController(

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../l10n/strings.dart';
 import '../platform/native_bridge.dart';
 import '../widgets/common.dart';
 
@@ -27,6 +28,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   int? _copyFrom;
   late String _ringtone;
   late String _ringtoneTitle;
+  DateTime? _birth;
+  bool _emergencyOnLock = false;
+  late final TextEditingController _blood, _allergies, _conditions, _contacts, _docPhone;
 
   @override
   void initState() {
@@ -40,11 +44,21 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     _meals = p?.meals.copy() ?? MealTimes();
     _ringtone = p?.ringtone ?? '';
     _ringtoneTitle = p?.ringtoneTitle ?? '';
+    _birth = p?.birthDate;
+    _emergencyOnLock = p?.emergencyOnLock ?? false;
+    _blood = TextEditingController(text: p?.bloodGroup ?? '');
+    _allergies = TextEditingController(text: p?.allergies ?? '');
+    _conditions = TextEditingController(text: p?.conditions ?? '');
+    _contacts = TextEditingController(text: p?.emergencyContacts ?? '');
+    _docPhone = TextEditingController(text: p?.doctorPhone ?? '');
   }
 
   @override
   void dispose() {
     _name.dispose();
+    for (final c in [_blood, _allergies, _conditions, _contacts, _docPhone]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -64,7 +78,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       ..colorIndex = _color
       ..meals = _meals
       ..ringtone = _ringtone
-      ..ringtoneTitle = _ringtoneTitle;
+      ..ringtoneTitle = _ringtoneTitle
+      ..birthDate = _birth
+      ..bloodGroup = _blood.text.trim()
+      ..allergies = _allergies.text.trim()
+      ..conditions = _conditions.text.trim()
+      ..emergencyContacts = _contacts.text.trim()
+      ..doctorPhone = _docPhone.text.trim()
+      ..emergencyOnLock = _emergencyOnLock;
     final saved = await state.saveProfile(p);
     if (mounted) Navigator.pop(context, saved);
   }
@@ -223,6 +244,42 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 });
               }
             },
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.cake_outlined),
+            title: Text(_birth == null ? t('Date of birth (optional)') : formatDate(_birth!)),
+            subtitle: Text(t('Shown on the doctor report')),
+            onTap: () async {
+              final d = await pickDate(context, _birth ?? DateTime(1960), last: DateTime.now());
+              if (d != null) setState(() => _birth = dateOnly(d));
+            },
+          ),
+          const SizedBox(height: 16),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            leading: const Icon(Icons.emergency_outlined),
+            title: Text(t('Emergency information (optional)')),
+            subtitle: Text(t('For the emergency card')),
+            children: [
+              const SizedBox(height: 8),
+              TextField(controller: _blood, decoration: InputDecoration(labelText: t('Blood group'), hintText: 'B+', border: const OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: _allergies, decoration: InputDecoration(labelText: t('Allergies'), hintText: 'Penicillin', border: const OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: _conditions, decoration: InputDecoration(labelText: t('Conditions'), hintText: 'Diabetes, BP', border: const OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: _contacts, keyboardType: TextInputType.text, decoration: InputDecoration(labelText: t('Emergency contacts'), hintText: 'Ravi 98xxxxxx10', border: const OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: _docPhone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: t('Doctor\'s phone'), border: const OutlineInputBorder())),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _emergencyOnLock,
+                onChanged: (v) => setState(() => _emergencyOnLock = v),
+                title: Text(t('Show on lock screen')),
+                subtitle: Text(t('Anyone holding the phone can read it. Needs Emergency card turned on in Settings.')),
+              ),
+            ],
           ),
         ],
       ),

@@ -141,6 +141,18 @@ class AlarmPlanner {
       }
     }
 
+    // Monthly backup reminder.
+    if (s.setting('backupReminder') != '0' && s.medicines.isNotEmpty) {
+      final last = int.tryParse(s.setting('lastBackup')) ??
+          int.tryParse(s.setting('trackSince')) ??
+          now.millisecondsSinceEpoch;
+      var at = dateOnly(DateTime.fromMillisecondsSinceEpoch(last))
+          .add(const Duration(days: 30, hours: 11));
+      if (!at.isAfter(now)) at = today.add(const Duration(days: 1, hours: 11));
+      addInfo(at, t('Time for a backup'),
+          t('Make a backup file in Settings > Backup so your data is safe.'));
+    }
+
     // Reminder to open the app before the planned alarms run out.
     if (s.medicines.isNotEmpty) {
       addInfo(

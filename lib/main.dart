@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'data/app_state.dart';
 import 'data/database.dart';
+import 'data/files.dart';
 import 'platform/native_bridge.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/home_shell.dart';
@@ -18,6 +19,7 @@ final navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   NativeBridge.init();
+  await initFiles();
   final db = await AppDatabase.open();
   final state = AppState(db);
   await state.load();

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/strings.dart';
+import 'appointments_screen.dart';
+import 'calendar_screen.dart';
 import 'medicine_wizard.dart';
 import 'medicines_screen.dart';
+import 'reports_screen.dart';
+import 'stats_screen.dart';
 import 'today_screen.dart';
 
 /// Bottom tabs: Today · Medicines · Calendar · Reports · Stats.
@@ -16,82 +21,82 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
+  Widget? _fab(BuildContext context, int? filter) {
+    switch (_tab) {
+      case 0:
+      case 1:
+        return FloatingActionButton.extended(
+          heroTag: 'fab-med',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => MedicineWizard(profileId: filter)),
+          ),
+          icon: const Icon(Icons.add),
+          label: Text(t('Add medicine')),
+        );
+      case 2:
+        return FloatingActionButton.extended(
+          heroTag: 'fab-appt',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AppointmentsScreen()),
+          ),
+          icon: const Icon(Icons.event_available),
+          label: Text(t('Appointments')),
+        );
+      case 3:
+        return FloatingActionButton.extended(
+          heroTag: 'fab-report',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => ReportEditScreen(profileId: filter)),
+          ),
+          icon: const Icon(Icons.add_a_photo_outlined),
+          label: Text(t('Add report')),
+        );
+      default:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final filter = context.watch<ProfileFilter>().value;
-    final pages = <Widget>[
-      const TodayScreen(),
-      const MedicinesScreen(),
-      const _ComingSoon(
-          icon: Icons.calendar_month,
-          title: 'Calendar',
-          text: 'Month view with coloured days arrives in Phase 3. Use the arrows on Today to see other days for now.'),
-      const _ComingSoon(
-          icon: Icons.folder_copy_outlined,
-          title: 'Reports',
-          text: 'Store prescriptions and lab reports as photos or PDFs. Arrives in Phase 4.'),
-      const _ComingSoon(
-          icon: Icons.insights,
-          title: 'Stats',
-          text: 'Adherence charts per profile arrive in Phase 3. Each medicine\'s page already shows its last 30 days.'),
+    const pages = <Widget>[
+      TodayScreen(),
+      MedicinesScreen(),
+      CalendarScreen(),
+      ReportsScreen(),
+      StatsScreen(),
     ];
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
-      floatingActionButton: _tab <= 1
-          ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => MedicineWizard(profileId: filter)),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('Add medicine'),
-            )
-          : null,
+      floatingActionButton: _fab(context, filter),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Today'),
-          NavigationDestination(icon: Icon(Icons.medication_outlined), selectedIcon: Icon(Icons.medication), label: 'Medicines'),
-          NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'Calendar'),
-          NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Reports'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Stats'),
+        destinations: [
+          NavigationDestination(
+              icon: const Icon(Icons.today_outlined),
+              selectedIcon: const Icon(Icons.today),
+              label: t('Today')),
+          NavigationDestination(
+              icon: const Icon(Icons.medication_outlined),
+              selectedIcon: const Icon(Icons.medication),
+              label: t('Medicines')),
+          NavigationDestination(
+              icon: const Icon(Icons.calendar_month_outlined),
+              selectedIcon: const Icon(Icons.calendar_month),
+              label: t('Calendar')),
+          NavigationDestination(
+              icon: const Icon(Icons.folder_outlined),
+              selectedIcon: const Icon(Icons.folder),
+              label: t('Reports')),
+          NavigationDestination(
+              icon: const Icon(Icons.insights_outlined),
+              selectedIcon: const Icon(Icons.insights),
+              label: t('Stats')),
         ],
-      ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon({required this.icon, required this.title, required this.text});
-  final IconData icon;
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 72, color: scheme.primary),
-              const SizedBox(height: 16),
-              Text(title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(text,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: scheme.onSurfaceVariant)),
-            ],
-          ),
-        ),
       ),
     );
   }

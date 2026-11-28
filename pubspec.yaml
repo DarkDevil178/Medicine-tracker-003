@@ -12,6 +12,12 @@ dependencies:
   provider: ^6.1.2
   sqflite: ^2.3.3
   path: any
+  path_provider: any
+  image_picker: any
+  file_picker: any
+  share_plus: ^11.0.0
+  open_filex: any
+  pdf: any
 
 flutter:
   uses-material-design: true

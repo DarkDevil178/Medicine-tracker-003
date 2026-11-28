@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
 import '../logic/schedule_engine.dart';
+import '../l10n/strings.dart';
+import '../logic/stats.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
 import 'medicine_detail_screen.dart';
@@ -123,6 +125,10 @@ class _TodayScreenState extends State<TodayScreen> {
               SliverToBoxAdapter(child: _refillStrip(context, lowStock)),
             if (next.isNotEmpty)
               SliverToBoxAdapter(child: _NextDoseCard(doses: next)),
+            if (_isToday && state.nudgeEnabled)
+              for (final n in Stats.nudges(state)
+                  .where((n) => filter == null || n.medicine.profileId == filter))
+                SliverToBoxAdapter(child: _NudgeCard(nudge: n)),
             if (doses.isEmpty && prnMeds.isEmpty)
               SliverToBoxAdapter(child: _empty(context, state)),
             for (final entry in groups.entries) ...[
@@ -761,5 +767,65 @@ class _PrnTile extends StatelessWidget {
       if (!ok) return;
     }
     await state.logPrn(m);
+  }
+}
+
+class _NudgeCard extends StatelessWidget {
+  const _NudgeCard({required this.nudge});
+  final Nudge nudge;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.read<AppState>();
+    final scheme = Theme.of(context).colorScheme;
+    final p = state.profileById(nudge.medicine.profileId);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: SectionCard(
+        color: scheme.primary.withValues(alpha: 0.10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.lightbulb_outline, color: scheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(t('Move this reminder?'),
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(tf(
+                '{who} usually takes {med} around {usual}. Move the reminder from {from}?',
+                {
+                  'who': p?.name ?? '',
+                  'med': nudge.medicine.name,
+                  'usual': formatMinutes(nudge.toMinutes),
+                  'from': formatMinutes(nudge.fromMinutes),
+                })),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => state.setSetting(nudge.key, dateKey(DateTime.now())),
+                  child: Text(t('Keep')),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () async {
+                    await state.moveDoseTime(nudge.medicine, nudge.time, nudge.toMinutes);
+                    await state.setSetting(nudge.key, dateKey(DateTime.now()));
+                  },
+                  child: Text(tf('Move to {t}', {'t': formatMinutes(nudge.toMinutes)})),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
