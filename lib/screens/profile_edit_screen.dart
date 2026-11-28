@@ -66,7 +66,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     final name = _name.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Enter a name')));
+          .showSnackBar(SnackBar(content: Text(t('Enter a name'))));
       return;
     }
     final state = context.read<AppState>();
@@ -100,36 +100,36 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.profile == null ? 'New profile' : 'Edit profile'),
+        title: Text(widget.profile == null ? t('New profile') : t('Edit profile')),
         automaticallyImplyLeading: !widget.firstRun,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
           Center(child: AnimatedAvatar(avatar: _avatar, color: color, size: 96)),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Name',
-              hintText: 'Mom',
+            decoration: InputDecoration(
+              labelText: t('Name'),
+              hintText: t('Mom'),
               border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _relation,
-            decoration: const InputDecoration(
-                labelText: 'Relation', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: t('Relation'), border: OutlineInputBorder()),
             items: relations
-                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                .map((r) => DropdownMenuItem(value: r, child: Text(t(r))))
                 .toList(),
             onChanged: (v) => setState(() => _relation = v ?? 'Self'),
           ),
-          const SizedBox(height: 24),
-          Text('Avatar', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          SizedBox(height: 24),
+          Text(t('Avatar'), style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 8),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -138,7 +138,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 GestureDetector(
                   onTap: () => setState(() => _avatar = i),
                   child: Container(
-                    padding: const EdgeInsets.all(3),
+                    padding: EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -152,9 +152,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 24),
-          Text('Colour', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          SizedBox(height: 24),
+          Text(t('Colour'), style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 8),
           Wrap(
             spacing: 12,
             children: [
@@ -178,21 +178,21 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 28),
-          Text('Meal times', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text('Reminders linked to meals follow these times.',
+          SizedBox(height: 28),
+          Text(t('Meal times'), style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 4),
+          Text(t('Reminders linked to meals follow these times.'),
               style: TextStyle(color: palette.textSecondary)),
           if (others.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             DropdownButtonFormField<int?>(
               initialValue: _copyFrom,
-              decoration: const InputDecoration(
-                  labelText: 'Use the same meal times as',
+              decoration: InputDecoration(
+                  labelText: t('Use the same meal times as'),
                   border: OutlineInputBorder()),
               items: [
-                const DropdownMenuItem<int?>(
-                    value: null, child: Text('Set my own')),
+                DropdownMenuItem<int?>(
+                    value: null, child: Text(t('Set my own'))),
                 for (final o in others)
                   DropdownMenuItem<int?>(value: o.id, child: Text(o.name)),
               ],
@@ -207,7 +207,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               },
             ),
           ],
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           for (final meal in Meal.values)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -216,25 +216,25 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               trailing: Text(formatMinutes(_meals.of(meal)),
                   style: Theme.of(context).textTheme.titleMedium),
               onTap: () async {
-                final t = await pickTime(context, _meals.of(meal));
-                if (t != null) {
+                final picked = await pickTime(context, _meals.of(meal));
+                if (picked != null) {
                   setState(() {
-                    _meals.set(meal, t);
+                    _meals.set(meal, picked);
                     _copyFrom = null;
                   });
                 }
               },
             ),
-          const SizedBox(height: 20),
-          Text('Alarm sound', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text('Each person can have their own ring, so you know whose medicine it is.',
+          SizedBox(height: 20),
+          Text(t('Alarm sound'), style: Theme.of(context).textTheme.titleMedium),
+          SizedBox(height: 4),
+          Text(t('Each person can have their own ring, so you know whose medicine it is.'),
               style: TextStyle(color: palette.textSecondary)),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.music_note_outlined),
-            title: Text(_ringtoneTitle.isEmpty ? 'Default alarm sound' : _ringtoneTitle),
-            trailing: const Icon(Icons.chevron_right),
+            leading: Icon(Icons.music_note_outlined),
+            title: Text(_ringtoneTitle.isEmpty ? t('Default alarm sound') : _ringtoneTitle),
+            trailing: Icon(Icons.chevron_right),
             onTap: () async {
               final r = await NativeBridge.pickRingtone(_ringtone);
               if (r != null && mounted) {
@@ -247,7 +247,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.cake_outlined),
+            leading: Icon(Icons.cake_outlined),
             title: Text(_birth == null ? t('Date of birth (optional)') : formatDate(_birth!)),
             subtitle: Text(t('Shown on the doctor report')),
             onTap: () async {
@@ -255,23 +255,23 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               if (d != null) setState(() => _birth = dateOnly(d));
             },
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            leading: const Icon(Icons.emergency_outlined),
+            leading: Icon(Icons.emergency_outlined),
             title: Text(t('Emergency information (optional)')),
             subtitle: Text(t('For the emergency card')),
             children: [
-              const SizedBox(height: 8),
-              TextField(controller: _blood, decoration: InputDecoration(labelText: t('Blood group'), hintText: 'B+', border: const OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: _allergies, decoration: InputDecoration(labelText: t('Allergies'), hintText: 'Penicillin', border: const OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: _conditions, decoration: InputDecoration(labelText: t('Conditions'), hintText: 'Diabetes, BP', border: const OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: _contacts, keyboardType: TextInputType.text, decoration: InputDecoration(labelText: t('Emergency contacts'), hintText: 'Ravi 98xxxxxx10', border: const OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: _docPhone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: t('Doctor\'s phone'), border: const OutlineInputBorder())),
+              SizedBox(height: 8),
+              TextField(controller: _blood, decoration: InputDecoration(labelText: t('Blood group'), hintText: t('B+'), border: OutlineInputBorder())),
+              SizedBox(height: 10),
+              TextField(controller: _allergies, decoration: InputDecoration(labelText: t('Allergies'), hintText: t('Penicillin'), border: OutlineInputBorder())),
+              SizedBox(height: 10),
+              TextField(controller: _conditions, decoration: InputDecoration(labelText: t('Conditions'), hintText: t('Diabetes, BP'), border: OutlineInputBorder())),
+              SizedBox(height: 10),
+              TextField(controller: _contacts, keyboardType: TextInputType.text, decoration: InputDecoration(labelText: t('Emergency contacts'), hintText: t('Ravi 98xxxxxx10'), border: OutlineInputBorder())),
+              SizedBox(height: 10),
+              TextField(controller: _docPhone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: t('Doctor\'s phone'), border: OutlineInputBorder())),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _emergencyOnLock,
@@ -285,11 +285,11 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            style: FilledButton.styleFrom(minimumSize: Size.fromHeight(56)),
             onPressed: _save,
-            child: const Text('Save profile', style: TextStyle(fontSize: 16)),
+            child: Text(t('Save profile'), style: TextStyle(fontSize: 16)),
           ),
         ),
       ),

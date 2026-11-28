@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../l10n/strings.dart';
+
 // ---------------------------------------------------------------------------
 // Date helpers
 // ---------------------------------------------------------------------------
@@ -26,19 +28,19 @@ extension MedFormInfo on MedForm {
   String get label {
     switch (this) {
       case MedForm.tablet:
-        return 'Tablet';
+        return t('Tablet');
       case MedForm.capsule:
-        return 'Capsule';
+        return t('Capsule');
       case MedForm.drops:
-        return 'Drops';
+        return t('Drops');
       case MedForm.puffs:
-        return 'Inhaler';
+        return t('Inhaler');
       case MedForm.injection:
-        return 'Injection';
+        return t('Injection');
       case MedForm.syrup:
-        return 'Syrup';
+        return t('Syrup');
       case MedForm.cream:
-        return 'Cream';
+        return t('Cream');
     }
   }
 
@@ -46,19 +48,19 @@ extension MedFormInfo on MedForm {
     final one = amount <= 1;
     switch (this) {
       case MedForm.tablet:
-        return one ? 'tablet' : 'tablets';
+        return one ? t('tablet') : t('tablets');
       case MedForm.capsule:
-        return one ? 'capsule' : 'capsules';
+        return one ? t('capsule') : t('capsules');
       case MedForm.drops:
-        return one ? 'drop' : 'drops';
+        return one ? t('drop') : t('drops');
       case MedForm.puffs:
-        return one ? 'puff' : 'puffs';
+        return one ? t('puff') : t('puffs');
       case MedForm.injection:
-        return one ? 'unit' : 'units';
+        return one ? t('unit') : t('units');
       case MedForm.syrup:
-        return 'ml';
+        return t('ml');
       case MedForm.cream:
-        return one ? 'application' : 'applications';
+        return one ? t('application') : t('applications');
     }
   }
 
@@ -89,38 +91,38 @@ extension FrequencyInfo on Frequency {
   String get label {
     switch (this) {
       case Frequency.onceDaily:
-        return 'Once daily';
+        return t('Once daily');
       case Frequency.multipleDaily:
-        return 'Multiple times per day';
+        return t('Multiple times per day');
       case Frequency.specificDays:
-        return 'Specific days';
+        return t('Specific days');
       case Frequency.everyXHours:
-        return 'Every X hours';
+        return t('Every X hours');
       case Frequency.everyXDays:
-        return 'Every X days';
+        return t('Every X days');
       case Frequency.weekly:
-        return 'Weekly';
+        return t('Weekly');
       case Frequency.asNeeded:
-        return 'As needed';
+        return t('As needed');
     }
   }
 
   String get hint {
     switch (this) {
       case Frequency.onceDaily:
-        return 'One dose every day';
+        return t('One dose every day');
       case Frequency.multipleDaily:
-        return '2 to 6 doses every day';
+        return t('2 to 6 doses every day');
       case Frequency.specificDays:
-        return 'Only on the weekdays you pick';
+        return t('Only on the weekdays you pick');
       case Frequency.everyXHours:
-        return 'For example every 6 hours';
+        return t('For example every 6 hours');
       case Frequency.everyXDays:
-        return 'For example every 3 days';
+        return t('For example every 3 days');
       case Frequency.weekly:
-        return 'Once a week on one day';
+        return t('Once a week on one day');
       case Frequency.asNeeded:
-        return 'No alarm; log when you take it';
+        return t('No alarm; log when you take it');
     }
   }
 }
@@ -131,13 +133,13 @@ extension MealInfo on Meal {
   String get label {
     switch (this) {
       case Meal.breakfast:
-        return 'Breakfast';
+        return t('Breakfast');
       case Meal.lunch:
-        return 'Lunch';
+        return t('Lunch');
       case Meal.dinner:
-        return 'Dinner';
+        return t('Dinner');
       case Meal.bedtime:
-        return 'Bedtime';
+        return t('Bedtime');
     }
   }
 }
@@ -148,15 +150,15 @@ extension FoodTimingInfo on FoodTiming {
   String get label {
     switch (this) {
       case FoodTiming.before:
-        return 'Before food';
+        return t('Before food');
       case FoodTiming.after:
-        return 'After food';
+        return t('After food');
       case FoodTiming.withFood:
-        return 'With food';
+        return t('With food');
       case FoodTiming.emptyStomach:
-        return 'Empty stomach';
+        return t('Empty stomach');
       case FoodTiming.any:
-        return "Doesn't matter";
+        return t("Doesn't matter");
     }
   }
 
@@ -173,9 +175,9 @@ const List<String> monthShort = [
 ];
 
 String formatDate(DateTime d) =>
-    '${weekdayShort[d.weekday - 1]}, ${d.day} ${monthShort[d.month - 1]} ${d.year}';
+    '${t(weekdayShort[d.weekday - 1])}, ${d.day} ${t(monthShort[d.month - 1])} ${d.year}';
 
-String formatDateShort(DateTime d) => '${d.day} ${monthShort[d.month - 1]}';
+String formatDateShort(DateTime d) => '${d.day} ${t(monthShort[d.month - 1])}';
 
 String formatMinutes(int minutes) {
   final h = (minutes ~/ 60) % 24;
@@ -527,22 +529,20 @@ class DoseTime {
   }
 
   String describe() {
-    final buf = StringBuffer();
-    if (useMeal) {
-      if (food == FoodTiming.before || food == FoodTiming.emptyStomach) {
-        buf.write('$offset min before ${meal.label.toLowerCase()}');
-      } else if (food == FoodTiming.after) {
-        buf.write('$offset min after ${meal.label.toLowerCase()}');
-      } else if (food == FoodTiming.withFood) {
-        buf.write('With ${meal.label.toLowerCase()}');
-      } else {
-        buf.write('At ${meal.label.toLowerCase()}');
-      }
-      if (food == FoodTiming.emptyStomach) buf.write(' (empty stomach)');
+    if (!useMeal) return food.label;
+    final meal = this.meal.label.toLowerCase();
+    String out;
+    if (food == FoodTiming.before || food == FoodTiming.emptyStomach) {
+      out = tf('{n} min before {meal}', {'n': offset, 'meal': meal});
+    } else if (food == FoodTiming.after) {
+      out = tf('{n} min after {meal}', {'n': offset, 'meal': meal});
+    } else if (food == FoodTiming.withFood) {
+      out = tf('With {meal}', {'meal': meal});
     } else {
-      buf.write(food.label);
+      out = tf('At {meal}', {'meal': meal});
     }
-    return buf.toString();
+    if (food == FoodTiming.emptyStomach) out += ' (${t('empty stomach')})';
+    return out;
   }
 
   Map<String, dynamic> toJson() => {
@@ -601,22 +601,22 @@ class Schedule {
   String summary() {
     switch (frequency) {
       case Frequency.onceDaily:
-        return 'Once daily';
+        return t('Once daily');
       case Frequency.multipleDaily:
-        return '${times.length} times a day';
+        return tf('{n} times a day', {'n': times.length});
       case Frequency.specificDays:
         final days = (List.of(weekdays)..sort())
-            .map((d) => weekdayShort[d - 1])
+            .map((d) => t(weekdayShort[d - 1]))
             .join(', ');
         return days;
       case Frequency.everyXHours:
-        return 'Every $intervalHours hours';
+        return tf('Every {n} hours', {'n': intervalHours});
       case Frequency.everyXDays:
-        return 'Every $intervalDays days';
+        return tf('Every {n} days', {'n': intervalDays});
       case Frequency.weekly:
-        return 'Every ${weekdayShort[(weekdays.isEmpty ? 1 : weekdays.first) - 1]}';
+        return tf('Every {day}', {'day': t(weekdayShort[(weekdays.isEmpty ? 1 : weekdays.first) - 1])});
       case Frequency.asNeeded:
-        return 'As needed · max $maxPerDay a day';
+        return tf('As needed · max {n} a day', {'n': maxPerDay});
     }
   }
 

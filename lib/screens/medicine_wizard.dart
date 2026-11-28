@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
+import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 
@@ -98,24 +99,24 @@ class _MedicineWizardState extends State<MedicineWizard> {
     switch (step) {
       case 0:
         if (_profile == null) {
-          _snack('Pick a profile');
+          _snack(t('Pick a profile'));
           return false;
         }
         return true;
       case 1:
         if (_name.text.trim().isEmpty) {
-          _snack('Enter the medicine name');
+          _snack(t('Enter the medicine name'));
           return false;
         }
         return true;
       case 3:
         final s = _m.schedule;
         if (s.frequency != Frequency.asNeeded && s.times.isEmpty) {
-          _snack('Add at least one time');
+          _snack(t('Add at least one time'));
           return false;
         }
         if (s.frequency == Frequency.specificDays && s.weekdays.isEmpty) {
-          _snack('Pick at least one day');
+          _snack(t('Pick at least one day'));
           return false;
         }
         return true;
@@ -144,7 +145,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
     _syncText();
     setState(() => _step = step);
     _page.animateToPage(step,
-        duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+        duration: Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 
   void _next() {
@@ -182,20 +183,20 @@ class _MedicineWizardState extends State<MedicineWizard> {
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _back),
-          title: Text(_editing ? 'Edit medicine' : 'Add medicine'),
+          leading: IconButton(icon: Icon(Icons.arrow_back), onPressed: _back),
+          title: Text(_editing ? t('Edit medicine') : t('Add medicine')),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(6),
+            preferredSize: Size.fromHeight(6),
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: (_step + 1) / stepTitles.length),
-              duration: const Duration(milliseconds: 280),
+              duration: Duration(milliseconds: 280),
               builder: (context, v, _) => LinearProgressIndicator(value: v),
             ),
           ),
         ),
         body: PageView(
           controller: _page,
-          physics: const NeverScrollableScrollPhysics(),
+          physics: NeverScrollableScrollPhysics(),
           children: [
             _stepProfile(),
             _stepName(),
@@ -209,27 +210,27 @@ class _MedicineWizardState extends State<MedicineWizard> {
         ),
         bottomNavigationBar: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Row(
               children: [
                 if (_step == 6)
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56)),
+                          minimumSize: Size.fromHeight(56)),
                       onPressed: _next,
-                      child: const Text('Skip'),
+                      child: Text(t('Skip')),
                     ),
                   ),
-                if (_step == 6) const SizedBox(width: 12),
+                if (_step == 6) SizedBox(width: 12),
                 Expanded(
                   flex: 2,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(56)),
+                        minimumSize: Size.fromHeight(56)),
                     onPressed: last ? _save : _next,
-                    child: Text(last ? 'Save medicine' : 'Next',
-                        style: const TextStyle(fontSize: 16)),
+                    child: Text(last ? t('Save medicine') : t('Next'),
+                        style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ],
@@ -244,24 +245,24 @@ class _MedicineWizardState extends State<MedicineWizard> {
 
   Widget _stepShell(int index, List<Widget> children) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 40),
       children: [
-        Text('Step ${index + 1} of ${stepTitles.length}',
+        Text(tf('Step {n} of {m}', {'n': index + 1, 'm': stepTitles.length}),
             style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 4),
-        Text(stepTitles[index],
+        SizedBox(height: 4),
+        Text(t(stepTitles[index]),
             style: Theme.of(context)
                 .textTheme
                 .headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
         ...children,
       ],
     );
   }
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 8),
+        padding: EdgeInsets.only(top: 16, bottom: 8),
         child: Text(t, style: Theme.of(context).textTheme.titleMedium),
       );
 
@@ -272,7 +273,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
     return _stepShell(0, [
       for (final p in state.profiles)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: EdgeInsets.only(bottom: 10),
           child: _choiceTile(
             selected: p.id == _m.profileId,
             leading: ProfileAvatar(profile: p),
@@ -302,11 +303,11 @@ class _MedicineWizardState extends State<MedicineWizard> {
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: leading,
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(title, style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: subtitle == null ? null : Text(subtitle),
         trailing: selected
             ? Icon(Icons.check_circle, color: scheme.primary)
-            : const Icon(Icons.circle_outlined),
+            : Icon(Icons.circle_outlined),
         onTap: onTap,
       ),
     );
@@ -329,15 +330,15 @@ class _MedicineWizardState extends State<MedicineWizard> {
         controller: _name,
         textCapitalization: TextCapitalization.words,
         onChanged: (_) => setState(() {}),
-        decoration: const InputDecoration(
-          labelText: 'Medicine name',
-          hintText: 'Metformin',
+        decoration: InputDecoration(
+          labelText: t('Medicine name'),
+          hintText: t('Metformin'),
           border: OutlineInputBorder(),
         ),
       ),
       if (suggestions.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: EdgeInsets.only(top: 8),
           child: Wrap(
             spacing: 8,
             children: [
@@ -356,7 +357,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
         children: [
           for (final p in purposes)
             ChoiceChip(
-              label: Text(p),
+              label: Text(t(p)),
               selected: _m.purpose == p,
               onSelected: (_) => setState(() {
                 _m.purpose = _m.purpose == p ? '' : p;
@@ -365,24 +366,24 @@ class _MedicineWizardState extends State<MedicineWizard> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       TextField(
         controller: _purpose,
-        decoration: const InputDecoration(
-          labelText: 'Or type the purpose',
+        decoration: InputDecoration(
+          labelText: t('Or type the purpose'),
           border: OutlineInputBorder(),
         ),
         onChanged: (v) => setState(() {
           if (v.trim().isNotEmpty) _m.purpose = v.trim();
         }),
       ),
-      const SizedBox(height: 16),
+      SizedBox(height: 16),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
         value: _m.critical,
         onChanged: (v) => setState(() => _m.critical = v),
-        title: const Text('Critical medicine'),
-        subtitle: const Text(
+        title: Text(t('Critical medicine')),
+        subtitle: Text(
             'Rings at full volume even on silent. Use for insulin, heart medicines and similar.'),
       ),
     ]);
@@ -396,7 +397,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
       GridView.count(
         crossAxisCount: 4,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
         children: [
@@ -424,8 +425,8 @@ class _MedicineWizardState extends State<MedicineWizard> {
                   children: [
                     Icon(formIcon(f), size: 28,
                         color: _m.form == f ? scheme.primary : scheme.onSurface),
-                    const SizedBox(height: 4),
-                    Text(f.label, style: const TextStyle(fontSize: 12)),
+                    SizedBox(height: 4),
+                    Text(f.label, style: TextStyle(fontSize: 12)),
                   ],
                 ),
               ),
@@ -441,7 +442,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
               onPressed: _m.doseAmount > _m.form.step
                   ? () => setState(() => _m.doseAmount -= _m.form.step)
                   : null,
-              icon: const Icon(Icons.remove),
+              icon: Icon(Icons.remove),
             ),
             Expanded(
               child: Column(
@@ -458,7 +459,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
             IconButton.filledTonal(
               iconSize: 28,
               onPressed: () => setState(() => _m.doseAmount += _m.form.step),
-              icon: const Icon(Icons.add),
+              icon: Icon(Icons.add),
             ),
           ],
         ),
@@ -470,21 +471,21 @@ class _MedicineWizardState extends State<MedicineWizard> {
             flex: 3,
             child: TextField(
               controller: _strength,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                hintText: '500',
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                hintText: t('500'),
                 border: OutlineInputBorder(),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             flex: 2,
             child: DropdownButtonFormField<String>(
               initialValue: strengthUnits.contains(_m.strengthUnit)
                   ? _m.strengthUnit
                   : 'mg',
-              decoration: const InputDecoration(border: OutlineInputBorder()),
+              decoration: InputDecoration(border: OutlineInputBorder()),
               items: strengthUnits
                   .map((u) => DropdownMenuItem(value: u, child: Text(u)))
                   .toList(),
@@ -540,11 +541,11 @@ class _MedicineWizardState extends State<MedicineWizard> {
     final maxTimes = s.frequency == Frequency.multipleDaily ? 6 : 1;
 
     return _stepShell(3, [
-      Text('How often?', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
+      Text(t('How often?'), style: Theme.of(context).textTheme.titleMedium),
+      SizedBox(height: 8),
       for (final f in Frequency.values)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: EdgeInsets.only(bottom: 8),
           child: _choiceTile(
             selected: s.frequency == f,
             title: f.label,
@@ -553,13 +554,13 @@ class _MedicineWizardState extends State<MedicineWizard> {
           ),
         ),
       if (s.frequency == Frequency.specificDays || s.frequency == Frequency.weekly) ...[
-        _label(s.frequency == Frequency.weekly ? 'Which day?' : 'Which days?'),
+        _label(s.frequency == Frequency.weekly ? t('Which day?') : t('Which days?')),
         Wrap(
           spacing: 6,
           children: [
             for (var d = 1; d <= 7; d++)
               FilterChip(
-                label: Text(weekdayShort[d - 1]),
+                label: Text(t(weekdayShort[d - 1])),
                 selected: s.weekdays.contains(d),
                 onSelected: (_) => setState(() {
                   if (s.frequency == Frequency.weekly) {
@@ -576,59 +577,59 @@ class _MedicineWizardState extends State<MedicineWizard> {
       ],
       if (s.frequency == Frequency.everyXDays) ...[
         _label('Every how many days?'),
-        _counter(s.intervalDays, 2, 30, (v) => s.intervalDays = v, suffix: 'days'),
+        _counter(s.intervalDays, 2, 30, (v) => s.intervalDays = v, suffix: t('days')),
       ],
       if (s.frequency == Frequency.everyXHours) ...[
         _label('Every how many hours?'),
-        _counter(s.intervalHours, 1, 12, (v) => s.intervalHours = v, suffix: 'hours'),
+        _counter(s.intervalHours, 1, 12, (v) => s.intervalHours = v, suffix: t('hours')),
         _label('First dose'),
         _timeTile(s.times.first),
         _label('No doses after'),
         ListTile(
           tileColor: scheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          leading: const Icon(Icons.nightlight_outlined),
+          leading: Icon(Icons.nightlight_outlined),
           title: Text(formatMinutes(s.windowEnd)),
-          subtitle: const Text('So it never rings in the middle of the night'),
+          subtitle: Text(t('So it never rings in the middle of the night')),
           onTap: () async {
-            final t = await pickTime(context, s.windowEnd);
-            if (t != null) setState(() => s.windowEnd = t);
+            final picked = await pickTime(context, s.windowEnd);
+            if (picked != null) setState(() => s.windowEnd = picked);
           },
         ),
       ],
       if (s.frequency == Frequency.asNeeded) ...[
         _label('Most doses in one day'),
-        _counter(s.maxPerDay, 1, 12, (v) => s.maxPerDay = v, suffix: 'doses'),
+        _counter(s.maxPerDay, 1, 12, (v) => s.maxPerDay = v, suffix: t('doses')),
         _label('Minimum gap between doses'),
-        _counter(s.minGapHours, 1, 24, (v) => s.minGapHours = v, suffix: 'hours'),
+        _counter(s.minGapHours, 1, 24, (v) => s.minGapHours = v, suffix: t('hours')),
       ],
       if (canUseMeals) ...[
         _label('What time?'),
         SegmentedButton<bool>(
-          segments: const [
+          segments: [
             ButtonSegment(
-                value: false, label: Text('Set exact time'), icon: Icon(Icons.schedule)),
+                value: false, label: Text(t('Set exact time')), icon: Icon(Icons.schedule)),
             ButtonSegment(
-                value: true, label: Text('Link to meals'), icon: Icon(Icons.restaurant)),
+                value: true, label: Text(t('Link to meals')), icon: Icon(Icons.restaurant)),
           ],
           selected: {useMeal},
           onSelectionChanged: (v) => setState(() {
-            for (final t in s.times) {
-              t.useMeal = v.first;
-              if (v.first && t.food == FoodTiming.any) t.food = FoodTiming.after;
+            for (final dt in s.times) {
+              dt.useMeal = v.first;
+              if (v.first && dt.food == FoodTiming.any) dt.food = FoodTiming.after;
             }
           }),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         for (var i = 0; i < s.times.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
                 Expanded(child: _timeTile(s.times[i])),
                 if (s.frequency == Frequency.multipleDaily && s.times.length > 2)
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
                     onPressed: () => setState(() => s.times.removeAt(i)),
                   ),
               ],
@@ -645,8 +646,8 @@ class _MedicineWizardState extends State<MedicineWizard> {
                 food: useMeal ? FoodTiming.after : FoodTiming.any,
               ));
             }),
-            icon: const Icon(Icons.add),
-            label: const Text('Add another time'),
+            icon: Icon(Icons.add),
+            label: Text(t('Add another time')),
           ),
       ],
     ]);
@@ -655,12 +656,12 @@ class _MedicineWizardState extends State<MedicineWizard> {
   Widget _counter(int value, int min, int max, void Function(int) set,
       {String suffix = ''}) {
     return SectionCard(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           IconButton(
             onPressed: value > min ? () => setState(() => set(value - 1)) : null,
-            icon: const Icon(Icons.remove_circle_outline),
+            icon: Icon(Icons.remove_circle_outline),
           ),
           Expanded(
             child: Text('$value $suffix',
@@ -669,35 +670,35 @@ class _MedicineWizardState extends State<MedicineWizard> {
           ),
           IconButton(
             onPressed: value < max ? () => setState(() => set(value + 1)) : null,
-            icon: const Icon(Icons.add_circle_outline),
+            icon: Icon(Icons.add_circle_outline),
           ),
         ],
       ),
     );
   }
 
-  Widget _timeTile(DoseTime t) {
+  Widget _timeTile(DoseTime dt) {
     final scheme = Theme.of(context).colorScheme;
     final p = _profile;
-    if (t.useMeal) {
-      final at = p == null ? null : formatMinutes(t.resolve(p.meals));
+    if (dt.useMeal) {
+      final at = p == null ? null : formatMinutes(dt.resolve(p.meals));
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(
             color: scheme.surface, borderRadius: BorderRadius.circular(16)),
         child: Row(
           children: [
-            const Icon(Icons.restaurant),
-            const SizedBox(width: 12),
+            Icon(Icons.restaurant),
+            SizedBox(width: 12),
             Expanded(
               child: DropdownButton<Meal>(
-                value: t.meal,
+                value: dt.meal,
                 isExpanded: true,
-                underline: const SizedBox.shrink(),
+                underline: SizedBox.shrink(),
                 items: Meal.values
                     .map((m) => DropdownMenuItem(value: m, child: Text(m.label)))
                     .toList(),
-                onChanged: (m) => setState(() => t.meal = m ?? t.meal),
+                onChanged: (m) => setState(() => dt.meal = m ?? dt.meal),
               ),
             ),
             if (at != null)
@@ -709,13 +710,13 @@ class _MedicineWizardState extends State<MedicineWizard> {
     return ListTile(
       tileColor: scheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      leading: const Icon(Icons.alarm),
-      title: Text(formatMinutes(t.minutes),
+      leading: Icon(Icons.alarm),
+      title: Text(formatMinutes(dt.minutes),
           style: Theme.of(context).textTheme.titleLarge),
-      trailing: const Icon(Icons.edit_outlined),
+      trailing: Icon(Icons.edit_outlined),
       onTap: () async {
-        final v = await pickTime(context, t.minutes);
-        if (v != null) setState(() => t.minutes = v);
+        final v = await pickTime(context, dt.minutes);
+        if (v != null) setState(() => dt.minutes = v);
       },
     );
   }
@@ -743,47 +744,47 @@ class _MedicineWizardState extends State<MedicineWizard> {
       ]);
     }
     return _stepShell(4, [
-      for (final t in s.times)
+      for (final dt in s.times)
         Padding(
-          padding: const EdgeInsets.only(bottom: 16),
+          padding: EdgeInsets.only(bottom: 16),
           child: SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  t.useMeal
-                      ? '${t.meal.label}${p == null ? '' : ' · ${formatMinutes(t.resolve(p.meals))}'}'
-                      : formatMinutes(t.minutes),
+                  dt.useMeal
+                      ? '${dt.meal.label}${p == null ? '' : ' · ${formatMinutes(dt.resolve(p.meals))}'}'
+                      : formatMinutes(dt.minutes),
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 _foodPicker(
-                  current: t.food,
-                  onPick: (f) => setState(() => t.food = f),
+                  current: dt.food,
+                  onPick: (f) => setState(() => dt.food = f),
                 ),
-                if (t.food.hasOffset) ...[
-                  const SizedBox(height: 12),
-                  Text(t.food == FoodTiming.after
-                      ? 'How long after food?'
-                      : 'How long before food?'),
-                  const SizedBox(height: 6),
+                if (dt.food.hasOffset) ...[
+                  SizedBox(height: 12),
+                  Text(dt.food == FoodTiming.after
+                      ? t('How long after food?')
+                      : t('How long before food?')),
+                  SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
                     children: [
                       for (final o in [15, 30, 45, 60])
                         ChoiceChip(
-                          label: Text('$o min'),
-                          selected: t.offset == o,
-                          onSelected: (_) => setState(() => t.offset = o),
+                          label: Text(tf('{n} min', {'n': o})),
+                          selected: dt.offset == o,
+                          onSelected: (_) => setState(() => dt.offset = o),
                         ),
                     ],
                   ),
-                  if (!t.useMeal)
+                  if (!dt.useMeal)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: EdgeInsets.only(top: 8),
                       child: Text(
                         'Tip: link this time to a meal in the Schedule step and the reminder moves with your meal time.',
                         style: TextStyle(
@@ -823,8 +824,8 @@ class _MedicineWizardState extends State<MedicineWizard> {
       ListTile(
         tileColor: scheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: const Icon(Icons.play_circle_outline),
-        title: const Text('Start date'),
+        leading: Icon(Icons.play_circle_outline),
+        title: Text(t('Start date')),
         subtitle: Text(formatDate(_m.startDate)),
         onTap: () async {
           final d = await pickDate(context, _m.startDate);
@@ -833,27 +834,27 @@ class _MedicineWizardState extends State<MedicineWizard> {
       ),
       _label('End date'),
       SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'none', label: Text('No end')),
-          ButtonSegment(value: 'date', label: Text('Pick date')),
-          ButtonSegment(value: 'days', label: Text('For X days')),
+        segments: [
+          ButtonSegment(value: 'none', label: Text(t('No end'))),
+          ButtonSegment(value: 'date', label: Text(t('Pick date'))),
+          ButtonSegment(value: 'days', label: Text(t('For X days'))),
         ],
         selected: {_endMode},
         onSelectionChanged: (v) => setState(() {
           _endMode = v.first;
           if (_endMode == 'date' && _m.endDate == null) {
-            _m.endDate = _m.startDate.add(const Duration(days: 30));
+            _m.endDate = _m.startDate.add(Duration(days: 30));
           }
         }),
       ),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       if (_endMode == 'date')
         ListTile(
           tileColor: scheme.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          leading: const Icon(Icons.stop_circle_outlined),
-          title: const Text('Last day'),
-          subtitle: Text(_m.endDate == null ? 'Pick a date' : formatDate(_m.endDate!)),
+          leading: Icon(Icons.stop_circle_outlined),
+          title: Text(t('Last day')),
+          subtitle: Text(_m.endDate == null ? t('Pick a date') : formatDate(_m.endDate!)),
           onTap: () async {
             final d = await pickDate(context, _m.endDate ?? _m.startDate,
                 first: _m.startDate);
@@ -861,20 +862,20 @@ class _MedicineWizardState extends State<MedicineWizard> {
           },
         ),
       if (_endMode == 'days')
-        _counter(_forDays, 1, 365, (v) => _forDays = v, suffix: 'days'),
+        _counter(_forDays, 1, 365, (v) => _forDays = v, suffix: t('days')),
       _label('Stock'),
       TextField(
         controller: _stock,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
-          labelText: 'How many do you have now?',
+          labelText: t('How many do you have now?'),
           suffixText: _m.form.unit(2),
-          helperText: 'Leave empty if you don\'t want to track stock',
-          border: const OutlineInputBorder(),
+          helperText: t('Leave empty if you don\'t want to track stock'),
+          border: OutlineInputBorder(),
         ),
       ),
       _label('Refill alert'),
-      _counter(_m.refillDays, 1, 30, (v) => _m.refillDays = v, suffix: 'days left'),
+      _counter(_m.refillDays, 1, 30, (v) => _m.refillDays = v, suffix: t('days left')),
     ]);
   }
 
@@ -883,7 +884,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
   Widget _stepOptional() {
     final scheme = Theme.of(context).colorScheme;
     return _stepShell(6, [
-      Text('All of these are optional. Skip if you like.',
+      Text(t('All of these are optional. Skip if you like.'),
           style: TextStyle(color: scheme.onSurfaceVariant)),
       _label('Pill colour'),
       Wrap(
@@ -924,7 +925,7 @@ class _MedicineWizardState extends State<MedicineWizard> {
         children: [
           for (final s in pillShapes)
             ChoiceChip(
-              label: Text(s),
+              label: Text(t(s)),
               selected: _m.pillShape == s,
               onSelected: (_) =>
                   setState(() => _m.pillShape = _m.pillShape == s ? null : s),
@@ -935,17 +936,17 @@ class _MedicineWizardState extends State<MedicineWizard> {
       ListTile(
         tileColor: scheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: const Icon(Icons.event_busy_outlined),
-        title: Text(_m.expiry == null ? 'Not set' : formatDate(_m.expiry!)),
+        leading: Icon(Icons.event_busy_outlined),
+        title: Text(_m.expiry == null ? t('Not set') : formatDate(_m.expiry!)),
         trailing: _m.expiry == null
-            ? const Icon(Icons.add)
+            ? Icon(Icons.add)
             : IconButton(
-                icon: const Icon(Icons.close),
+                icon: Icon(Icons.close),
                 onPressed: () => setState(() => _m.expiry = null),
               ),
         onTap: () async {
           final d = await pickDate(
-              context, _m.expiry ?? DateTime.now().add(const Duration(days: 365)));
+              context, _m.expiry ?? DateTime.now().add(Duration(days: 365)));
           if (d != null) setState(() => _m.expiry = dateOnly(d));
         },
       ),
@@ -953,8 +954,8 @@ class _MedicineWizardState extends State<MedicineWizard> {
       TextField(
         controller: _instructions,
         maxLines: 2,
-        decoration: const InputDecoration(
-          hintText: 'Avoid milk, do not crush',
+        decoration: InputDecoration(
+          hintText: t('Avoid milk, do not crush'),
           border: OutlineInputBorder(),
         ),
       ),
@@ -962,13 +963,13 @@ class _MedicineWizardState extends State<MedicineWizard> {
       TextField(
         controller: _doctor,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(
-          hintText: 'Dr. Sharma',
+        decoration: InputDecoration(
+          hintText: t('Dr. Sharma'),
           border: OutlineInputBorder(),
         ),
       ),
-      const SizedBox(height: 12),
-      Text('Pill photos arrive in a later update.',
+      SizedBox(height: 12),
+      Text(t('Pill photos arrive in a later update.'),
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
     ]);
   }
@@ -980,9 +981,9 @@ class _MedicineWizardState extends State<MedicineWizard> {
     final p = _profile;
     final s = _m.schedule;
     final timesText = s.frequency == Frequency.asNeeded
-        ? 'No alarm · min ${s.minGapHours} h apart'
+        ? tf('No alarm · min {n} h apart', {'n': s.minGapHours})
         : s.frequency == Frequency.everyXHours
-            ? 'From ${formatMinutes(s.times.isEmpty ? 0 : s.times.first.minutes)} until ${formatMinutes(s.windowEnd)}'
+            ? tf('From {a} until {b}', {'a': formatMinutes(s.times.isEmpty ? 0 : s.times.first.minutes), 'b': formatMinutes(s.windowEnd)})
             : s.times
                 .map((t) => p == null ? formatMinutes(t.minutes) : formatMinutes(t.resolve(p.meals)))
                 .join(', ');
@@ -990,42 +991,42 @@ class _MedicineWizardState extends State<MedicineWizard> {
         ? s.prnFood.label
         : s.times.map((t) => t.describe()).toSet().join(' · ');
     final rows = <_SummaryRow>[
-      _SummaryRow(Icons.person_outline, 'For', p?.name ?? '-', 0),
-      _SummaryRow(Icons.medication_outlined, 'Medicine',
-          '${_m.displayName}${_m.purpose.isEmpty ? '' : ' · ${_m.purpose}'}${_m.critical ? ' · Critical' : ''}', 1),
-      _SummaryRow(formIcon(_m.form), 'Dose', '${_m.doseText} (${_m.form.label})', 2),
-      _SummaryRow(Icons.repeat, 'How often', s.summary(), 3),
-      _SummaryRow(Icons.alarm, 'Times', timesText, 3),
-      _SummaryRow(Icons.restaurant, 'Food', food, 4),
+      _SummaryRow(Icons.person_outline, t('For'), p?.name ?? '-', 0),
+      _SummaryRow(Icons.medication_outlined, t('Medicine'),
+          '${_m.displayName}${_m.purpose.isEmpty ? '' : ' · ${_m.purpose}'}${_m.critical ? ' · ${t('Critical')}' : ''}', 1),
+      _SummaryRow(formIcon(_m.form), t('Dose'), '${_m.doseText} (${_m.form.label})', 2),
+      _SummaryRow(Icons.repeat, t('How often'), s.summary(), 3),
+      _SummaryRow(Icons.alarm, t('Times'), timesText, 3),
+      _SummaryRow(Icons.restaurant, t('Food'), food, 4),
       _SummaryRow(
           Icons.date_range,
-          'Dates',
-          '${formatDateShort(_m.startDate)} → ${_m.endDate == null ? 'no end' : formatDateShort(_m.endDate!)}',
+          t('Dates'),
+          '${formatDateShort(_m.startDate)} → ${_m.endDate == null ? t('no end') : formatDateShort(_m.endDate!)}',
           5),
       _SummaryRow(
           Icons.inventory_2_outlined,
-          'Stock',
+          t('Stock'),
           _m.stock == null
-              ? 'Not tracked'
-              : '${formatAmount(_m.stock!)} ${_m.form.unit(_m.stock!)} · alert at ${_m.refillDays} days left',
+              ? t('Not tracked')
+              : '${formatAmount(_m.stock!)} ${_m.form.unit(_m.stock!)} · ${tf('alert at {n} days left', {'n': _m.refillDays})}',
           5),
       if (_m.instructions.isNotEmpty || _m.doctor.isNotEmpty || _m.expiry != null)
         _SummaryRow(
             Icons.notes,
-            'Details',
+            t('Details'),
             [
               if (_m.instructions.isNotEmpty) _m.instructions,
               if (_m.doctor.isNotEmpty) _m.doctor,
-              if (_m.expiry != null) 'Expires ${formatDateShort(_m.expiry!)}',
+              if (_m.expiry != null) tf('Expires {date}', {'date': formatDateShort(_m.expiry!)}),
             ].join(' · '),
             6),
     ];
     return _stepShell(7, [
-      Text('Tap any line to change it.',
+      Text(t('Tap any line to change it.'),
           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      const SizedBox(height: 12),
+      SizedBox(height: 12),
       SectionCard(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
             for (final r in rows)
@@ -1036,8 +1037,8 @@ class _MedicineWizardState extends State<MedicineWizard> {
                         fontSize: 13,
                         color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 subtitle: Text(r.value,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                trailing: const Icon(Icons.chevron_right),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                trailing: Icon(Icons.chevron_right),
                 onTap: () => _go(r.step),
               ),
           ],

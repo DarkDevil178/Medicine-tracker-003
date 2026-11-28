@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'data/app_state.dart';
 import 'data/database.dart';
 import 'data/files.dart';
+import 'l10n/strings.dart';
 import 'platform/native_bridge.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/home_shell.dart';
@@ -107,9 +109,16 @@ class _MedicineTrackerAppState extends State<MedicineTrackerApp>
       navigatorKey: navigatorKey,
       title: 'Medicine Tracker',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(theme.light),
-      darkTheme: buildTheme(theme.dark),
+      theme: _elder(buildTheme(theme.light), state.elderlyMode),
+      darkTheme: _elder(buildTheme(theme.dark), state.elderlyMode),
       themeMode: state.themeMode,
+      locale: Locale(state.language),
+      supportedLocales: [for (final code in languages.keys) Locale(code)],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         return MediaQuery(
@@ -123,3 +132,11 @@ class _MedicineTrackerAppState extends State<MedicineTrackerApp>
     );
   }
 }
+
+/// Bigger touch targets in elderly mode.
+ThemeData _elder(ThemeData base, bool on) => on
+    ? base.copyWith(
+        visualDensity: const VisualDensity(horizontal: 2, vertical: 2),
+        iconTheme: base.iconTheme.copyWith(size: 30),
+      )
+    : base;

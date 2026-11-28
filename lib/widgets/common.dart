@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
+import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../theme/app_themes.dart';
 
@@ -84,10 +85,10 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
     return AnimatedBuilder(
       animation: _c,
       builder: (context, child) {
-        final t = Curves.easeInOut.transform(_c.value);
+        final v = Curves.easeInOut.transform(_c.value);
         return Transform.rotate(
-          angle: (t - 0.5) * 0.12,
-          child: Transform.scale(scale: 1 + t * 0.06, child: child),
+          angle: (v - 0.5) * 0.12,
+          child: Transform.scale(scale: 1 + v * 0.06, child: child),
         );
       },
       child: Container(
@@ -167,7 +168,7 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: padding ?? EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
@@ -185,7 +186,7 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(99),
@@ -211,7 +212,7 @@ class PopTick extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 450),
+      duration: Duration(milliseconds: 450),
       curve: Curves.elasticOut,
       builder: (context, v, child) => Transform.scale(
         scale: v,
@@ -224,12 +225,12 @@ class PopTick extends StatelessWidget {
 }
 
 Future<int?> pickTime(BuildContext context, int minutes) async {
-  final t = await showTimePicker(
+  final picked = await showTimePicker(
     context: context,
     initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
   );
-  if (t == null) return null;
-  return t.hour * 60 + t.minute;
+  if (picked == null) return null;
+  return picked.hour * 60 + picked.minute;
 }
 
 Future<DateTime?> pickDate(BuildContext context, DateTime initial,
@@ -243,7 +244,7 @@ Future<DateTime?> pickDate(BuildContext context, DateTime initial,
 }
 
 Future<bool> confirm(BuildContext context, String title, String body,
-    {String ok = 'Delete'}) async {
+    {String? ok}) async {
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -251,9 +252,9 @@ Future<bool> confirm(BuildContext context, String title, String body,
       content: Text(body),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false), child: Text(t('Cancel'))),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true), child: Text(ok)),
+            onPressed: () => Navigator.pop(ctx, true), child: Text(ok ?? t('Delete'))),
       ],
     ),
   );

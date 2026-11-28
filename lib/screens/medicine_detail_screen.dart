@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
+import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../logic/schedule_engine.dart';
 import '../theme/app_themes.dart';
@@ -17,7 +18,7 @@ class MedicineDetailScreen extends StatelessWidget {
     final state = context.watch<AppState>();
     final m = state.medicineById(medicineId);
     if (m == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: Text('Medicine deleted')));
+      return Scaffold(appBar: AppBar(), body: Center(child: Text(t('Medicine deleted'))));
     }
     final p = state.profileById(m.profileId);
     final scheme = Theme.of(context).colorScheme;
@@ -47,36 +48,36 @@ class MedicineDetailScreen extends StatelessWidget {
         title: Text(m.name),
         actions: [
           IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.edit_outlined),
+            tooltip: t('Edit'),
+            icon: Icon(Icons.edit_outlined),
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => MedicineWizard(medicine: m))),
           ),
           PopupMenuButton<String>(
             onSelected: (v) async {
               if (v == 'delete') {
-                final ok = await confirm(context, 'Delete ${m.name}?',
-                    'Its history will be deleted too. This can\'t be undone.');
+                final ok = await confirm(context, tf('Delete {name}?', {'name': m.name}),
+                    t('Its history will be deleted too. This can\'t be undone.'));
                 if (ok) {
                   await state.deleteMedicine(m);
                   if (context.mounted) Navigator.pop(context);
                 }
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'delete', child: Text('Delete medicine')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'delete', child: Text(t('Delete medicine'))),
             ],
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
           SectionCard(
             child: Row(
               children: [
                 PillIcon(medicine: m, size: 64),
-                const SizedBox(width: 16),
+                SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,10 +93,10 @@ class MedicineDetailScreen extends StatelessWidget {
                         if (p != null) p.name,
                       ].join(' · ')),
                       if (m.critical)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 6),
                           child: StatusChip(
-                              label: 'Critical · loud alarm', color: StatusColors.missed),
+                              label: t('Critical · loud alarm'), color: StatusColors.missed),
                         ),
                     ],
                   ),
@@ -103,82 +104,82 @@ class MedicineDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _h(context, 'Schedule'),
+                _h(context, t('Schedule')),
                 Text(m.schedule.summary(),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                SizedBox(height: 6),
                 if (p != null && m.schedule.frequency != Frequency.asNeeded)
                   for (final slot in ScheduleEngine.timesFor(m, p))
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: EdgeInsets.only(bottom: 4),
                       child: Text(
                           '${formatMinutes(slot.minutes)} · ${slot.time.describe()}'),
                     ),
                 if (m.schedule.frequency == Frequency.asNeeded)
                   Text(
-                      'Max ${m.schedule.maxPerDay} a day, at least ${m.schedule.minGapHours} hours apart · ${m.schedule.prnFood.label}'),
-                const SizedBox(height: 6),
+                      '${tf('Max {a} a day, at least {b} hours apart', {'a': m.schedule.maxPerDay, 'b': m.schedule.minGapHours})} · ${m.schedule.prnFood.label}'),
+                SizedBox(height: 6),
                 Text(
-                  'From ${formatDate(m.startDate)}${m.endDate == null ? ', no end date' : ' to ${formatDate(m.endDate!)}'}',
+                  '${t('From')} ${formatDate(m.startDate)}${m.endDate == null ? ', ${t('no end date')}' : ' → ${formatDate(m.endDate!)}'}',
                   style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _h(context, 'Stock'),
+                _h(context, t('Stock')),
                 if (m.stock == null)
-                  Text('Not tracked', style: TextStyle(color: scheme.onSurfaceVariant))
+                  Text(t('Not tracked'), style: TextStyle(color: scheme.onSurfaceVariant))
                 else
                   Text(
-                    '${formatAmount(m.stock!)} ${m.form.unit(m.stock!)} left'
-                    '${m.daysLeft() == null ? '' : ' · about ${m.daysLeft()} days'}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    '${formatAmount(m.stock!)} ${m.form.unit(m.stock!)} ${t('left')}'
+                    '${m.daysLeft() == null ? '' : ' · ${tf('about {n} days', {'n': m.daysLeft()})}'}',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => _addStock(context, state, m),
-                  icon: const Icon(Icons.add_shopping_cart),
-                  label: Text(m.stock == null ? 'Start tracking stock' : 'Add stock'),
+                  icon: Icon(Icons.add_shopping_cart),
+                  label: Text(m.stock == null ? t('Start tracking stock') : t('Add stock')),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _h(context, 'Pause'),
+                _h(context, t('Pause')),
                 Text(paused
-                    ? 'Paused${m.pauseTo == null ? '' : ' until ${formatDate(m.pauseTo!)}'}. No reminders while paused.'
-                    : 'Pause reminders for travel or a hospital stay. Paused days don\'t count as missed.'),
-                const SizedBox(height: 10),
+                    ? '${t('Paused')}${m.pauseTo == null ? '' : ' → ${formatDate(m.pauseTo!)}'}. ${t('No reminders while paused.')}'
+                    : t('Pause reminders for travel or a hospital stay. Paused days don\'t count as missed.')),
+                SizedBox(height: 10),
                 paused
                     ? FilledButton.icon(
                         onPressed: () => state.setPaused(m, false),
-                        icon: const Icon(Icons.play_arrow),
-                        label: const Text('Resume now'),
+                        icon: Icon(Icons.play_arrow),
+                        label: Text(t('Resume now')),
                       )
                     : OutlinedButton.icon(
                         onPressed: () => _pause(context, state, m),
-                        icon: const Icon(Icons.pause),
-                        label: const Text('Pause'),
+                        icon: Icon(Icons.pause),
+                        label: Text(t('Pause')),
                       ),
               ],
             ),
           ),
           if (adherence != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SectionCard(
               child: Row(
                 children: [
@@ -195,44 +196,44 @@ class MedicineDetailScreen extends StatelessWidget {
                           backgroundColor: StatusColors.taken.withValues(alpha: 0.18),
                         ),
                         Text('$adherence%',
-                            style: const TextStyle(fontWeight: FontWeight.w800)),
+                            style: TextStyle(fontWeight: FontWeight.w800)),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: 16),
                   Expanded(
-                    child: Text('$taken of $scheduled doses taken in the last 30 days'),
+                    child: Text(tf('{a} of {b} doses taken in the last 30 days', {'a': taken, 'b': scheduled})),
                   ),
                 ],
               ),
             ),
           ],
           if (m.instructions.isNotEmpty || m.doctor.isNotEmpty || m.expiry != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SectionCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _h(context, 'Details'),
-                  if (m.instructions.isNotEmpty) Text('Instructions: ${m.instructions}'),
-                  if (m.doctor.isNotEmpty) Text('Doctor: ${m.doctor}'),
-                  if (m.expiry != null) Text('Expires: ${formatDate(m.expiry!)}'),
-                  if (m.pillShape != null) Text('Shape: ${m.pillShape}'),
+                  _h(context, t('Details')),
+                  if (m.instructions.isNotEmpty) Text('${t('Instructions')}: ${m.instructions}'),
+                  if (m.doctor.isNotEmpty) Text('${t('Doctor')}: ${m.doctor}'),
+                  if (m.expiry != null) Text('${t('Expires')}: ${formatDate(m.expiry!)}'),
+                  if (m.pillShape != null) Text('${t('Shape')}: ${t(m.pillShape!)}'),
                 ],
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _h(context, 'Recent history'),
+                _h(context, t('Recent history')),
                 if (history.isEmpty)
-                  Text('Nothing logged yet', style: TextStyle(color: scheme.onSurfaceVariant)),
+                  Text(t('Nothing logged yet'), style: TextStyle(color: scheme.onSurfaceVariant)),
                 for (final l in history)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
                         Icon(
@@ -248,12 +249,12 @@ class MedicineDetailScreen extends StatelessWidget {
                                   ? StatusColors.skipped
                                   : StatusColors.missed,
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             '${formatDateShort(l.scheduledAt)} ${formatMinutes(l.scheduledAt.hour * 60 + l.scheduledAt.minute)} · '
-                            '${l.status.name[0].toUpperCase()}${l.status.name.substring(1)}'
-                            '${l.reason.isEmpty ? '' : ' · ${l.reason}'}',
+                            '${t(l.status.name[0].toUpperCase() + l.status.name.substring(1))}'
+                            '${l.reason.isEmpty ? '' : ' · ${t(l.reason)}'}',
                           ),
                         ),
                       ],
@@ -268,7 +269,7 @@ class MedicineDetailScreen extends StatelessWidget {
   }
 
   Widget _h(BuildContext context, String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.only(bottom: 8),
         child: Text(t,
             style: Theme.of(context)
                 .textTheme
@@ -281,21 +282,21 @@ class MedicineDetailScreen extends StatelessWidget {
     final v = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add stock'),
+        title: Text(t('Add stock')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'How many did you buy?',
+            labelText: t('How many did you buy?'),
             suffixText: m.form.unit(2),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('Cancel'))),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text.trim())),
-            child: const Text('Add'),
+            child: Text(t('Add')),
           ),
         ],
       ),
@@ -306,8 +307,8 @@ class MedicineDetailScreen extends StatelessWidget {
   Future<void> _pause(BuildContext context, AppState state, Medicine m) async {
     final until = await showDatePicker(
       context: context,
-      helpText: 'Pause until (inclusive)',
-      initialDate: DateTime.now().add(const Duration(days: 7)),
+      helpText: t('Pause until (inclusive)'),
+      initialDate: DateTime.now().add(Duration(days: 7)),
       firstDate: dateOnly(DateTime.now()),
       lastDate: DateTime(2100),
     );

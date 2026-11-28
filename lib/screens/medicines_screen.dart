@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
+import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
@@ -43,23 +44,23 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text('Medicines',
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Text(t('Medicines'),
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w800)),
             ),
           ),
-          const SliverToBoxAdapter(child: ProfileFilterBar()),
+          SliverToBoxAdapter(child: ProfileFilterBar()),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'active', label: Text('Active')),
-                  ButtonSegment(value: 'paused', label: Text('Paused')),
-                  ButtonSegment(value: 'completed', label: Text('Completed')),
+                segments: [
+                  ButtonSegment(value: 'active', label: Text(t('Active'))),
+                  ButtonSegment(value: 'paused', label: Text(t('Paused'))),
+                  ButtonSegment(value: 'completed', label: Text(t('Completed'))),
                 ],
                 selected: {_tab},
                 onSelectionChanged: (v) => setState(() => _tab = v.first),
@@ -69,11 +70,11 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           if (meds.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(40),
+                padding: EdgeInsets.all(40),
                 child: Text(
                   _tab == 'active'
-                      ? 'No medicines yet. Tap + to add one.'
-                      : 'Nothing here.',
+                      ? t('No medicines yet. Tap + to add one.')
+                      : t('Nothing here.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
@@ -82,12 +83,12 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           for (final entry in byProfile.entries) ...[
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Row(
                   children: [
                     if (state.profileById(entry.key) != null)
                       ProfileAvatar(profile: state.profileById(entry.key)!, size: 28),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Text(state.profileById(entry.key)?.name ?? '',
                         style: Theme.of(context)
                             .textTheme
@@ -100,12 +101,12 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
             SliverList.builder(
               itemCount: entry.value.length,
               itemBuilder: (context, i) => Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
                 child: MedicineCard(medicine: entry.value[i]),
               ),
             ),
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
     );
@@ -124,11 +125,11 @@ class MedicineCard extends StatelessWidget {
     Widget? badge;
     if (left != null) {
       if (m.stock != null && m.stock! <= 0) {
-        badge = const StatusChip(label: 'Out of stock', color: StatusColors.missed);
+        badge = StatusChip(label: t('Out of stock'), color: StatusColors.missed);
       } else if (left <= m.refillDays) {
-        badge = StatusChip(label: 'Refill soon · $left d', color: StatusColors.refill);
+        badge = StatusChip(label: '${t('Refill soon')} · ${tf('{n} days', {'n': left})}', color: StatusColors.refill);
       } else {
-        badge = StatusChip(label: '$left days left', color: StatusColors.taken);
+        badge = StatusChip(label: tf('{n} days left', {'n': left}), color: StatusColors.taken);
       }
     }
     return Material(
@@ -139,18 +140,18 @@ class MedicineCard extends StatelessWidget {
         onTap: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => MedicineDetailScreen(medicineId: m.id!))),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           child: Row(
             children: [
               PillIcon(medicine: m, size: 48),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(m.displayName,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    SizedBox(height: 2),
                     Text(
                       [
                         m.doseText,
@@ -159,11 +160,11 @@ class MedicineCard extends StatelessWidget {
                       ].join(' · '),
                       style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
                     ),
-                    if (badge != null) ...[const SizedBox(height: 8), badge],
+                    if (badge != null) ...[SizedBox(height: 8), badge],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right),
+              Icon(Icons.chevron_right),
             ],
           ),
         ),
