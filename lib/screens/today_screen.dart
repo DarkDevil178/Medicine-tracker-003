@@ -9,6 +9,7 @@ import '../logic/schedule_engine.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
 import 'medicine_detail_screen.dart';
+import 'reliability_screen.dart';
 import 'settings_screen.dart';
 
 const skipReasons = [
@@ -116,6 +117,7 @@ class _TodayScreenState extends State<TodayScreen> {
           slivers: [
             SliverToBoxAdapter(child: _header(context, state)),
             SliverToBoxAdapter(child: const ProfileFilterBar()),
+            if (_isToday) const SliverToBoxAdapter(child: PermissionStrip()),
             SliverToBoxAdapter(child: _dayNav(context, takenCount, doses.length)),
             if (lowStock.isNotEmpty && _isToday)
               SliverToBoxAdapter(child: _refillStrip(context, lowStock)),
@@ -486,13 +488,20 @@ class DoseTile extends StatelessWidget {
       );
     } else if (log.status == DoseStatus.taken) {
       trailing = const PopTick();
-    } else {
-      trailing = StatusChip(
-        label: log.status == DoseStatus.skipped ? 'Skipped' : 'Missed',
-        color: log.status == DoseStatus.skipped
-            ? StatusColors.skipped
-            : StatusColors.missed,
+    } else if (log.status == DoseStatus.missed) {
+      trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const StatusChip(label: 'Missed', color: StatusColors.missed),
+          IconButton(
+            tooltip: 'Taken late',
+            onPressed: () => state.markDose(dose, DoseStatus.taken),
+            icon: const Icon(Icons.check_rounded),
+          ),
+        ],
       );
+    } else {
+      trailing = const StatusChip(label: 'Skipped', color: StatusColors.skipped);
     }
 
     final subtitleParts = <String>[

@@ -15,6 +15,52 @@ ANDROID = ROOT / "android"
 APP_NAME = "Medicine Tracker"
 
 
+MIN_SDK = 26
+
+PERMISSIONS = """
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+"""
+
+RECEIVERS = """
+        <receiver android:name=".AlarmReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".NextDoseWidget" android:exported="false" android:label="Next dose">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_dose_widget_info" />
+        </receiver>
+"""
+
+
+def patch_min_sdk(path):
+    text = path.read_text()
+    text, n = re.subn(r"minSdk(Version)?\s*=?\s*flutter\.minSdkVersion",
+                      lambda mm: f"minSdk = {MIN_SDK}" if path.suffix == ".kts" else f"minSdkVersion {MIN_SDK}",
+                      text)
+    if n == 0:
+        print("::warning::minSdk line not found; keeping Flutter's default")
+    path.write_text(text)
+
+
 def fail(msg):
     print(f"::error::{msg}")
     sys.exit(1)
@@ -82,11 +128,21 @@ def main():
     else:
         fail("No app build.gradle(.kts) found; did flutter create run?")
 
+    patch_min_sdk(kts if kts.exists() else groovy)
+
     manifest = ANDROID / "app" / "src" / "main" / "AndroidManifest.xml"
     m = manifest.read_text()
     m = re.sub(r'android:label="[^"]*"', f'android:label="{APP_NAME}"', m, count=1)
+    if "USE_EXACT_ALARM" not in m:
+        m, n = re.subn(r"(\s*)<application", PERMISSIONS + r"\1<application", m, count=1)
+        if n != 1:
+            fail("Could not find <application> in AndroidManifest.xml")
+    if ".AlarmReceiver" not in m:
+        m, n = re.subn(r"(\s*)</application>", RECEIVERS + r"\1</application>", m, count=1)
+        if n != 1:
+            fail("Could not find </application> in AndroidManifest.xml")
     manifest.write_text(m)
-    print("Set app label")
+    print("Patched AndroidManifest.xml")
 
     overrides = ROOT / "android_overrides"
     if overrides.exists():

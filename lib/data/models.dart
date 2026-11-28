@@ -267,6 +267,17 @@ class Profile {
   int colorIndex;
   MealTimes meals;
 
+  // Stored in the "extra" JSON column.
+  String ringtone; // content:// uri, empty = default alarm sound
+  String ringtoneTitle;
+  DateTime? birthDate;
+  String bloodGroup;
+  String allergies;
+  String conditions;
+  String emergencyContacts;
+  String doctorPhone;
+  bool emergencyOnLock;
+
   Profile({
     this.id,
     required this.name,
@@ -274,7 +285,34 @@ class Profile {
     this.avatar = 0,
     this.colorIndex = 0,
     MealTimes? meals,
+    this.ringtone = '',
+    this.ringtoneTitle = '',
+    this.birthDate,
+    this.bloodGroup = '',
+    this.allergies = '',
+    this.conditions = '',
+    this.emergencyContacts = '',
+    this.doctorPhone = '',
+    this.emergencyOnLock = false,
   }) : meals = meals ?? MealTimes();
+
+  int? get age {
+    if (birthDate == null) return null;
+    final now = DateTime.now();
+    var a = now.year - birthDate!.year;
+    if (now.month < birthDate!.month ||
+        (now.month == birthDate!.month && now.day < birthDate!.day)) {
+      a--;
+    }
+    return a;
+  }
+
+  bool get hasEmergencyInfo =>
+      bloodGroup.isNotEmpty ||
+      allergies.isNotEmpty ||
+      conditions.isNotEmpty ||
+      emergencyContacts.isNotEmpty ||
+      doctorPhone.isNotEmpty;
 
   Map<String, Object?> toRow() => {
         'id': id,
@@ -283,17 +321,166 @@ class Profile {
         'avatar': avatar,
         'color': colorIndex,
         'meals': jsonEncode(meals.toJson()),
+        'extra': jsonEncode({
+          'ringtone': ringtone,
+          'ringtoneTitle': ringtoneTitle,
+          'birthDate': birthDate == null ? null : dateKey(birthDate!),
+          'bloodGroup': bloodGroup,
+          'allergies': allergies,
+          'conditions': conditions,
+          'emergencyContacts': emergencyContacts,
+          'doctorPhone': doctorPhone,
+          'emergencyOnLock': emergencyOnLock,
+        }),
       };
 
-  factory Profile.fromRow(Map<String, Object?> r) => Profile(
-        id: r['id'] as int?,
-        name: (r['name'] as String?) ?? '',
-        relation: (r['relation'] as String?) ?? 'Self',
-        avatar: (r['avatar'] as int?) ?? 0,
-        colorIndex: (r['color'] as int?) ?? 0,
-        meals: MealTimes.fromJson(
-            jsonDecode((r['meals'] as String?) ?? '{}') as Map<String, dynamic>),
-      );
+  factory Profile.fromRow(Map<String, Object?> r) {
+    final x = jsonDecode((r['extra'] as String?) ?? '{}') as Map<String, dynamic>;
+    return Profile(
+      id: r['id'] as int?,
+      name: (r['name'] as String?) ?? '',
+      relation: (r['relation'] as String?) ?? 'Self',
+      avatar: (r['avatar'] as int?) ?? 0,
+      colorIndex: (r['color'] as int?) ?? 0,
+      meals: MealTimes.fromJson(
+          jsonDecode((r['meals'] as String?) ?? '{}') as Map<String, dynamic>),
+      ringtone: (x['ringtone'] as String?) ?? '',
+      ringtoneTitle: (x['ringtoneTitle'] as String?) ?? '',
+      birthDate: parseDateKey(x['birthDate'] as String?),
+      bloodGroup: (x['bloodGroup'] as String?) ?? '',
+      allergies: (x['allergies'] as String?) ?? '',
+      conditions: (x['conditions'] as String?) ?? '',
+      emergencyContacts: (x['emergencyContacts'] as String?) ?? '',
+      doctorPhone: (x['doctorPhone'] as String?) ?? '',
+      emergencyOnLock: x['emergencyOnLock'] == true,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reports and appointments
+// ---------------------------------------------------------------------------
+
+const reportTypes = [
+  'Prescription',
+  'Lab report',
+  'Scan',
+  'Discharge summary',
+  'Bill',
+  'Other',
+];
+
+class Report {
+  int? id;
+  int profileId;
+  String title;
+  String type;
+  DateTime date;
+  String doctor;
+  String notes;
+  List<String> files; // absolute paths inside app storage
+  String fileType; // image | pdf
+
+  Report({
+    this.id,
+    required this.profileId,
+    this.title = '',
+    this.type = 'Lab report',
+    DateTime? date,
+    this.doctor = '',
+    this.notes = '',
+    List<String>? files,
+    this.fileType = 'image',
+  })  : date = date ?? dateOnly(DateTime.now()),
+        files = files ?? [];
+
+  Map<String, Object?> toRow() => {
+        'id': id,
+        'profileId': profileId,
+        'data': jsonEncode({
+          'title': title,
+          'type': type,
+          'date': dateKey(date),
+          'doctor': doctor,
+          'notes': notes,
+          'files': files,
+          'fileType': fileType,
+        }),
+      };
+
+  factory Report.fromRow(Map<String, Object?> r) {
+    final j = jsonDecode((r['data'] as String?) ?? '{}') as Map<String, dynamic>;
+    return Report(
+      id: r['id'] as int?,
+      profileId: (r['profileId'] as int?) ?? 0,
+      title: (j['title'] as String?) ?? '',
+      type: (j['type'] as String?) ?? 'Other',
+      date: parseDateKey(j['date'] as String?) ?? dateOnly(DateTime.now()),
+      doctor: (j['doctor'] as String?) ?? '',
+      notes: (j['notes'] as String?) ?? '',
+      files: ((j['files'] as List?) ?? []).map((e) => e.toString()).toList(),
+      fileType: (j['fileType'] as String?) ?? 'image',
+    );
+  }
+}
+
+class Appointment {
+  int? id;
+  int profileId;
+  String doctor;
+  String speciality;
+  String place;
+  DateTime at;
+  String phone;
+  String notes;
+  bool remindDayBefore;
+  bool remindTwoHours;
+
+  Appointment({
+    this.id,
+    required this.profileId,
+    this.doctor = '',
+    this.speciality = '',
+    this.place = '',
+    DateTime? at,
+    this.phone = '',
+    this.notes = '',
+    this.remindDayBefore = true,
+    this.remindTwoHours = true,
+  }) : at = at ??
+            DateTime.now().add(const Duration(days: 1)).copyWith(
+                hour: 10, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+
+  Map<String, Object?> toRow() => {
+        'id': id,
+        'profileId': profileId,
+        'data': jsonEncode({
+          'doctor': doctor,
+          'speciality': speciality,
+          'place': place,
+          'at': at.millisecondsSinceEpoch,
+          'phone': phone,
+          'notes': notes,
+          'remindDayBefore': remindDayBefore,
+          'remindTwoHours': remindTwoHours,
+        }),
+      };
+
+  factory Appointment.fromRow(Map<String, Object?> r) {
+    final j = jsonDecode((r['data'] as String?) ?? '{}') as Map<String, dynamic>;
+    return Appointment(
+      id: r['id'] as int?,
+      profileId: (r['profileId'] as int?) ?? 0,
+      doctor: (j['doctor'] as String?) ?? '',
+      speciality: (j['speciality'] as String?) ?? '',
+      place: (j['place'] as String?) ?? '',
+      at: DateTime.fromMillisecondsSinceEpoch((j['at'] as num?)?.toInt() ?? 0),
+      phone: (j['phone'] as String?) ?? '',
+      notes: (j['notes'] as String?) ?? '',
+      remindDayBefore: j['remindDayBefore'] != false,
+      remindTwoHours: j['remindTwoHours'] != false,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../data/models.dart';
+import '../platform/native_bridge.dart';
 import '../widgets/common.dart';
 
 const relations = ['Self', 'Mother', 'Father', 'Spouse', 'Child', 'Grandparent', 'Other'];
@@ -24,6 +25,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   late int _color;
   late MealTimes _meals;
   int? _copyFrom;
+  late String _ringtone;
+  late String _ringtoneTitle;
 
   @override
   void initState() {
@@ -35,6 +38,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     _avatar = p?.avatar ?? state.profiles.length % avatarIcons.length;
     _color = p?.colorIndex ?? state.profiles.length;
     _meals = p?.meals.copy() ?? MealTimes();
+    _ringtone = p?.ringtone ?? '';
+    _ringtoneTitle = p?.ringtoneTitle ?? '';
   }
 
   @override
@@ -57,7 +62,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       ..relation = _relation
       ..avatar = _avatar
       ..colorIndex = _color
-      ..meals = _meals;
+      ..meals = _meals
+      ..ringtone = _ringtone
+      ..ringtoneTitle = _ringtoneTitle;
     final saved = await state.saveProfile(p);
     if (mounted) Navigator.pop(context, saved);
   }
@@ -197,6 +204,26 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                 }
               },
             ),
+          const SizedBox(height: 20),
+          Text('Alarm sound', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text('Each person can have their own ring, so you know whose medicine it is.',
+              style: TextStyle(color: palette.textSecondary)),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.music_note_outlined),
+            title: Text(_ringtoneTitle.isEmpty ? 'Default alarm sound' : _ringtoneTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final r = await NativeBridge.pickRingtone(_ringtone);
+              if (r != null && mounted) {
+                setState(() {
+                  _ringtone = r['uri'] ?? '';
+                  _ringtoneTitle = r['title'] ?? '';
+                });
+              }
+            },
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(

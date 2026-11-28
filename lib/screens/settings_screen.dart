@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
 import 'profile_edit_screen.dart';
+import 'reliability_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -44,6 +45,18 @@ class SettingsScreen extends StatelessWidget {
                       MaterialPageRoute(builder: (_) => const ProfileEditScreen())),
                 ),
               ],
+            ),
+          ),
+          _section(context, 'Alarms'),
+          SectionCard(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: ListTile(
+              leading: const Icon(Icons.verified_user_outlined),
+              title: const Text('Alarm reliability'),
+              subtitle: const Text('Permissions, test ring, phone tips, alarm log'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const ReliabilityScreen())),
             ),
           ),
           _section(context, 'Theme'),

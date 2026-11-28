@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../widgets/common.dart';
+import '../platform/native_bridge.dart';
 import 'profile_edit_screen.dart';
+import 'reliability_screen.dart';
 import 'settings_screen.dart';
 
 /// First launch: welcome, disclaimer, first profile, theme.
@@ -47,6 +49,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               'This app is a reminder tool, not medical advice. Always follow your doctor\'s instructions.',
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
+          ),
+        ],
+      );
+    } else if (_step == 2) {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 24),
+          Icon(Icons.notifications_active, size: 64, color: scheme.primary),
+          const SizedBox(height: 16),
+          Text('Make sure alarms ring',
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Text(
+            'The app rings like a phone call when medicines are due. Android needs a few permissions for that. Tap below, allow each one, then try the test ring.',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: () async {
+              await NativeBridge.requestNotifications();
+              if (!context.mounted) return;
+              await Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const ReliabilityScreen()));
+            },
+            icon: const Icon(Icons.verified_user_outlined),
+            label: const Text('Set up alarm permissions'),
           ),
         ],
       );
@@ -99,11 +132,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   if (p == null) return;
                 }
                 setState(() => _step = 1);
+              } else if (_step == 1) {
+                setState(() => _step = 2);
               } else {
                 await state.setSetting('onboarded', '1');
               }
             },
-            child: Text(_step == 0 ? 'Get started' : 'Done',
+            child: Text(_step == 0 ? 'Get started' : _step == 1 ? 'Next' : 'Done',
                 style: const TextStyle(fontSize: 16)),
           ),
         ),
