@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:open_filex/open_filex.dart';
@@ -11,6 +10,7 @@ import '../data/app_state.dart';
 import '../data/files.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
+import '../platform/native_bridge.dart';
 import '../widgets/common.dart';
 import 'doctor_report_screen.dart';
 import 'today_screen.dart';
@@ -453,9 +453,7 @@ class _ReportEditScreenState extends State<ReportEditScreen> {
         }
         setState(() => _r.fileType = 'image');
       } else {
-        final res = await FilePicker.platform
-            .pickFiles(type: FileType.custom, allowedExtensions: ['pdf']);
-        final path = res?.files.single.path;
+        final path = await NativeBridge.pickFile('application/pdf');
         if (path != null) {
           final name = await importReportFile(path);
           _added.add(name);

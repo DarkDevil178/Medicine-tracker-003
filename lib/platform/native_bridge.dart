@@ -84,6 +84,9 @@ class NativeBridge {
     return {'uri': (r['uri'] ?? '').toString(), 'title': (r['title'] ?? '').toString()};
   }
 
+  /// Opens the system file chooser; returns a local copy's path or null.
+  static Future<String?> pickFile(String mime) => _call<String>('pickFile', {'mime': mime});
+
   static Future<void> showEmergency(String title, String body) =>
       _call('showEmergency', {'title': title, 'body': body});
   static Future<void> hideEmergency() => _call('hideEmergency');

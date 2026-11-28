@@ -14,7 +14,6 @@ dependencies:
   path: any
   path_provider: any
   image_picker: any
-  file_picker: any
   share_plus: ^11.0.0
   open_filex: any
   pdf: any

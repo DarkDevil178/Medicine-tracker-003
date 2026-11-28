@@ -10,17 +10,20 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var pendingType: String? = null
     private var pendingPayload: String? = null
     private var ringtoneResult: MethodChannel.Result? = null
+    private var fileResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -189,6 +192,21 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                 }
+                "pickFile" -> {
+                    val mime = call.argument<String>("mime") ?: "*/*"
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = mime
+                    }
+                    fileResult = result
+                    try {
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(i, 2002)
+                    } catch (e: Exception) {
+                        fileResult = null
+                        result.success(null)
+                    }
+                }
                 "showEmergency" -> {
                     AlarmScheduler.showEmergency(
                         this,
@@ -217,6 +235,17 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 2002) {
+            val r = fileResult ?: return
+            fileResult = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) {
+                r.success(null)
+                return
+            }
+            r.success(copyToCache(uri))
+            return
+        }
         if (requestCode != 2001) return
         val r = ringtoneResult ?: return
         ringtoneResult = null
@@ -240,5 +269,23 @@ class MainActivity : FlutterActivity() {
             "Custom sound"
         }
         r.success(mapOf("uri" to uri.toString(), "title" to title))
+    }
+
+    /** Copies a picked document into the app cache and returns its path. */
+    private fun copyToCache(uri: Uri): String? {
+        return try {
+            var name = "picked"
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) name = c.getString(0) ?: name
+            }
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val out = File(cacheDir, "picked_${System.currentTimeMillis()}_$safe")
+            contentResolver.openInputStream(uri)?.use { input ->
+                out.outputStream().use { output -> input.copyTo(output) }
+            } ?: return null
+            out.absolutePath
+        } catch (e: Exception) {
+            null
+        }
     }
 }

@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +5,7 @@ import '../data/app_state.dart';
 import '../data/models.dart';
 import '../l10n/strings.dart';
 import '../logic/backup.dart';
+import '../platform/native_bridge.dart';
 import '../widgets/common.dart';
 import 'reports_screen.dart';
 
@@ -74,8 +74,7 @@ class _BackupScreenState extends State<BackupScreen> {
             onPressed: _busy
                 ? null
                 : () => _run(() async {
-                      final res = await FilePicker.platform.pickFiles(type: FileType.any);
-                      final path = res?.files.single.path;
+                      final path = await NativeBridge.pickFile('*/*');
                       if (path == null) return;
                       final info = await readBackup(path);
                       if (!context.mounted) return;
