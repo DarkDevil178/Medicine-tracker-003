@@ -232,6 +232,13 @@ object AlarmScheduler {
             .build()
         n.flags = n.flags or Notification.FLAG_INSISTENT
         nm.notify(notifId, n)
+        // If the app is on screen, open the ring screen straight away.
+        // (Android blocks this when the app is in the background; the
+        // full-screen notification covers that case.)
+        try {
+            ctx.startActivity(open)
+        } catch (e: Exception) {
+        }
     }
 
     private fun infoChannel(nm: NotificationManager) {

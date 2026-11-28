@@ -64,7 +64,9 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
     final all = widget.test
         ? <PlannedDose>[]
         : state.dosesForDay(dateOnly(widget.at)).where((d) => d.at == widget.at).toList();
-    final pending = all.where((d) => state.logFor(d) == null).toList();
+    final pending = all
+        .where((d) => state.logFor(d) == null || state.logFor(d)!.status == DoseStatus.missed)
+        .toList();
 
     if (!widget.test && all.isNotEmpty && pending.isEmpty && !_closing) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _close());
@@ -246,7 +248,7 @@ class _RingRow extends StatelessWidget {
               ],
             ),
           ),
-          if (log == null) ...[
+          if (log == null || log.status == DoseStatus.missed) ...[
             IconButton(
               tooltip: t('Skip'),
               onPressed: () => skipWithReason(context, dose),

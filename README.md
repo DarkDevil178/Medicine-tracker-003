@@ -15,11 +15,11 @@ Updates install over the old app and keep your data.
 
 | Phase | Contents | Status |
 | --- | --- | --- |
-| 1 · Core | Profiles, add-medicine wizard, all frequency types, Today and Medicines screens, 5 themes | In progress |
-| 2 · Call-style alarm | Full-screen ring, Take all, snooze 10 → 5 min, missed doses, reliability center | Next |
-| 3 · Tracking | Refill alerts, Calendar, Stats, nightly summary, late-dose nudge | |
-| 4 · Records | Reports storage, doctor report PDF, appointments, backup and restore | |
-| 5 · Polish | 6 languages, widget, elderly mode, streaks, emergency card | |
+| 1 · Core | Profiles, add-medicine wizard, all frequency types, Today and Medicines screens, 5 themes | Done |
+| 2 · Call-style alarm | Full-screen ring, Take all, snooze 10 → 5 min, missed doses, reliability center | Done |
+| 3 · Tracking | Refill alerts, Calendar, Stats, nightly summary, late-dose nudge | Done |
+| 4 · Records | Reports storage, doctor report PDF, appointments, backup and restore | Done |
+| 5 · Polish | 6 languages, widget, elderly mode, streaks, emergency card | Done |
 
 ## Project layout
 

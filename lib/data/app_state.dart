@@ -147,7 +147,7 @@ class AppState extends ChangeNotifier {
     final since = DateTime.fromMillisecondsSinceEpoch(
         int.tryParse(_settings['trackSince'] ?? '') ?? 0);
     final now = DateTime.now();
-    final cutoff = now.subtract(const Duration(minutes: 16));
+    final cutoff = now.subtract(const Duration(minutes: 25));
     for (var d = 1; d >= 0; d--) {
       final day = dateOnly(now).subtract(Duration(days: d));
       for (final dose in dosesForDay(day)) {
