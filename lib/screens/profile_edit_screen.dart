@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../data/app_state.dart';
+import '../data/models.dart';
+import '../widgets/common.dart';
+
+const relations = ['Self', 'Mother', 'Father', 'Spouse', 'Child', 'Grandparent', 'Other'];
+
+/// Create or edit a profile. Pops with the saved profile.
+class ProfileEditScreen extends StatefulWidget {
+  const ProfileEditScreen({super.key, this.profile, this.firstRun = false});
+  final Profile? profile;
+  final bool firstRun;
+
+  @override
+  State<ProfileEditScreen> createState() => _ProfileEditScreenState();
+}
+
+class _ProfileEditScreenState extends State<ProfileEditScreen> {
+  late final TextEditingController _name;
+  late String _relation;
+  late int _avatar;
+  late int _color;
+  late MealTimes _meals;
+  int? _copyFrom;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.profile;
+    final state = context.read<AppState>();
+    _name = TextEditingController(text: p?.name ?? '');
+    _relation = p?.relation ?? (state.profiles.isEmpty ? 'Self' : 'Mother');
+    _avatar = p?.avatar ?? state.profiles.length % avatarIcons.length;
+    _color = p?.colorIndex ?? state.profiles.length;
+    _meals = p?.meals.copy() ?? MealTimes();
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Enter a name')));
+      return;
+    }
+    final state = context.read<AppState>();
+    final p = widget.profile ?? Profile(name: name);
+    p
+      ..name = name
+      ..relation = _relation
+      ..avatar = _avatar
+      ..colorIndex = _color
+      ..meals = _meals;
+    final saved = await state.saveProfile(p);
+    if (mounted) Navigator.pop(context, saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+    final palette = paletteOf(context);
+    final others =
+        state.profiles.where((p) => p.id != widget.profile?.id).toList();
+    final color = palette.profileColors[_color % palette.profileColors.length];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.profile == null ? 'New profile' : 'Edit profile'),
+        automaticallyImplyLeading: !widget.firstRun,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        children: [
+          Center(child: AnimatedAvatar(avatar: _avatar, color: color, size: 96)),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _name,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              labelText: 'Name',
+              hintText: 'Mom',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            initialValue: _relation,
+            decoration: const InputDecoration(
+                labelText: 'Relation', border: OutlineInputBorder()),
+            items: relations
+                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                .toList(),
+            onChanged: (v) => setState(() => _relation = v ?? 'Self'),
+          ),
+          const SizedBox(height: 24),
+          Text('Avatar', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (var i = 0; i < avatarIcons.length; i++)
+                GestureDetector(
+                  onTap: () => setState(() => _avatar = i),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: i == _avatar ? color : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                    child: AnimatedAvatar(
+                        avatar: i, color: color, size: 48, animate: i == _avatar),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Text('Colour', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            children: [
+              for (var i = 0; i < palette.profileColors.length; i++)
+                GestureDetector(
+                  onTap: () => setState(() => _color = i),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: palette.profileColors[i],
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: i == _color % palette.profileColors.length
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Colors.transparent,
+                        width: 3,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          Text('Meal times', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text('Reminders linked to meals follow these times.',
+              style: TextStyle(color: palette.textSecondary)),
+          if (others.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int?>(
+              initialValue: _copyFrom,
+              decoration: const InputDecoration(
+                  labelText: 'Use the same meal times as',
+                  border: OutlineInputBorder()),
+              items: [
+                const DropdownMenuItem<int?>(
+                    value: null, child: Text('Set my own')),
+                for (final o in others)
+                  DropdownMenuItem<int?>(value: o.id, child: Text(o.name)),
+              ],
+              onChanged: (v) {
+                setState(() {
+                  _copyFrom = v;
+                  if (v != null) {
+                    final src = state.profileById(v);
+                    if (src != null) _meals = src.meals.copy();
+                  }
+                });
+              },
+            ),
+          ],
+          const SizedBox(height: 8),
+          for (final meal in Meal.values)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(_mealIcon(meal)),
+              title: Text(meal.label),
+              trailing: Text(formatMinutes(_meals.of(meal)),
+                  style: Theme.of(context).textTheme.titleMedium),
+              onTap: () async {
+                final t = await pickTime(context, _meals.of(meal));
+                if (t != null) {
+                  setState(() {
+                    _meals.set(meal, t);
+                    _copyFrom = null;
+                  });
+                }
+              },
+            ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            onPressed: _save,
+            child: const Text('Save profile', style: TextStyle(fontSize: 16)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+IconData _mealIcon(Meal m) {
+  switch (m) {
+    case Meal.breakfast:
+      return Icons.free_breakfast_outlined;
+    case Meal.lunch:
+      return Icons.lunch_dining_outlined;
+    case Meal.dinner:
+      return Icons.dinner_dining_outlined;
+    case Meal.bedtime:
+      return Icons.bedtime_outlined;
+  }
+}

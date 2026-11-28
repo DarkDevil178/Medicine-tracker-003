@@ -1,0 +1,17 @@
+name: medicine_tracker
+description: "#003 Medicine Tracker - offline medicine reminders for the whole family."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2
+  sqflite: ^2.3.3
+  path: any
+
+flutter:
+  uses-material-design: true
