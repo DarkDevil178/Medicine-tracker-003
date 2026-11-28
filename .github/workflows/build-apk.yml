@@ -48,15 +48,23 @@ jobs:
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_PASSWORD" ]; then
+          PW="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+          if [ -z "$PW" ]; then
             echo "::error::The KEYSTORE_PASSWORD secret is missing. Add it in Settings > Secrets and variables > Actions."
             exit 1
           fi
+          if ! keytool -list -keystore android_signing/release.jks -storepass "$PW" > /dev/null 2>&1; then
+            echo "::error::The KEYSTORE_PASSWORD secret does not unlock android_signing/release.jks. Update the secret with the exact password."
+            exit 1
+          fi
+          echo "Signing key unlocked."
 
       - name: Build release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }}
+        run: |
+          export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }}
 
       - name: Name the APK
         run: |
