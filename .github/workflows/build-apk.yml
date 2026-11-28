@@ -49,8 +49,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           PW="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
-          echo "Secret length: ${#PW} (expected 24)"
-          echo "Secret fingerprint: $(printf '%s' "$PW" | sha256sum | cut -c1-8) (expected 4589ae56)"
+          echo "Secret length: ${#PW} (expected 19)"
+          echo "Secret fingerprint: $(printf '%s' "$PW" | sha256sum | cut -c1-8) (expected d9285641)"
           if [ "$PW" = "PLACEHOLDER" ]; then echo "::error::The secret still says PLACEHOLDER."; fi
           if [ -z "$PW" ]; then
             echo "::error::The KEYSTORE_PASSWORD secret is missing. Add it in Settings > Secrets and variables > Actions."
