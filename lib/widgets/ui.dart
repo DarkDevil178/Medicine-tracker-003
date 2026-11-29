@@ -5,6 +5,15 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_themes.dart';
 
+/// Darkens [c] until white text on it is comfortably readable.
+Color deepen(Color c, [double maxLum = 0.2]) {
+  var out = c;
+  for (var i = 0; i < 12 && out.computeLuminance() > maxLum; i++) {
+    out = Color.lerp(out, const Color(0xFF14122B), 0.12)!;
+  }
+  return out;
+}
+
 /// Frosted, translucent card with a hairline border and a soft top sheen.
 class GlassCard extends StatelessWidget {
   const GlassCard({

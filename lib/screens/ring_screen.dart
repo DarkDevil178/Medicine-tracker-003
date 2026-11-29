@@ -94,8 +94,8 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(color, Colors.black, 0.15)!,
-                Color.lerp(AppColors.of(context).accent2, Colors.black, 0.45)!,
+                deepen(color, 0.2),
+                deepen(Color.lerp(AppColors.of(context).accent2, Colors.black, 0.35)!, 0.12),
               ],
             ),
           ),
@@ -189,7 +189,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                         height: 66,
                         fontSize: 20,
                         gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF1F3FF)]),
-                        foreground: color,
+                        foreground: deepen(color, 0.2),
                         onPressed: () async {
                           for (final d in pending) {
                             await state.markDose(d, DoseStatus.taken);

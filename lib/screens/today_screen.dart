@@ -391,7 +391,9 @@ class _HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AppColors.of(context);
     final state = context.read<AppState>();
-    final ink = p.onAccent;
+    const ink = Colors.white;
+    final c1 = deepen(p.accent);
+    final c2 = deepen(p.accent2);
     final value = total == 0 ? 0.0 : taken / total;
     String? when;
     if (next.isNotEmpty) {
@@ -412,11 +414,11 @@ class _HeroCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [p.accent, p.accent2],
+            colors: [c1, c2],
           ),
           boxShadow: [
             BoxShadow(
-                color: p.accent.withValues(alpha: 0.42), blurRadius: 30, offset: const Offset(0, 14)),
+                color: c1.withValues(alpha: 0.35), blurRadius: 26, offset: const Offset(0, 10)),
           ],
         ),
         child: Stack(
@@ -551,7 +553,7 @@ class _HeroCard extends StatelessWidget {
                             icon: Icons.check_circle_rounded,
                             height: 50,
                             gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
-                            foreground: p.accent,
+                            foreground: c1,
                             onPressed: () async {
                               for (final d in next) {
                                 await state.markDose(d, DoseStatus.taken);

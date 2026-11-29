@@ -118,7 +118,8 @@ class _StatsScreenState extends State<StatsScreen> {
                     child: StatTile(
                       color: pal.profileColors[1 % pal.profileColors.length],
                       icon: Icons.timer_rounded,
-                      label: t('On time (within 30 min)'),
+                      label: t('On time'),
+                      sub: t('within 30 min'),
                       value: r.onTimeRate == null ? '–' : '${(r.onTimeRate! * 100).round()}%',
                     ),
                   ),
@@ -128,11 +129,11 @@ class _StatsScreenState extends State<StatsScreen> {
                   child: FadeSlideIn(
                     index: 2,
                     child: StatTile(
-                      color: state.streaksEnabled ? StatusColors.refill : pal.profileColors[2 % pal.profileColors.length],
-                      icon: state.streaksEnabled ? Icons.local_fire_department_rounded : Icons.check_circle_rounded,
-                      label: state.streaksEnabled ? t('Streaks and badges') : t('Doses taken'),
-                      value: state.streaksEnabled ? '$streak' : '${r.taken}',
-                      sub: state.streaksEnabled ? tf('{n} day streak', {'n': streak}) : null,
+                      color: r.notTaken.isEmpty ? StatusColors.taken : StatusColors.missed,
+                      icon: r.notTaken.isEmpty ? Icons.verified_rounded : Icons.error_outline_rounded,
+                      label: t('Missed'),
+                      value: '${r.notTaken.length}',
+                      sub: r.notTaken.isEmpty ? t('Nothing missed. Well done!') : t('Missed and skipped'),
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/strings.dart';
+import '../theme/app_themes.dart';
 import '../widgets/ui.dart';
 import 'appointments_screen.dart';
 import 'calendar_screen.dart';
@@ -23,15 +24,23 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   Widget _gfab(BuildContext context, IconData icon, String label, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: GradientButton(
-        label: label,
-        icon: icon,
-        expand: false,
-        height: 54,
-        fontSize: 15,
-        onPressed: onTap,
+    final p = AppColors.of(context);
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 62,
+          height: 62,
+          decoration: BoxDecoration(
+            gradient: p.accentGradient,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(color: p.accent.withValues(alpha: 0.5), blurRadius: 20, offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Icon(icon, color: p.onAccent, size: 30),
+        ),
       ),
     );
   }
@@ -40,17 +49,17 @@ class _HomeShellState extends State<HomeShell> {
     switch (_tab) {
       case 0:
       case 1:
-        return _gfab(context, Icons.add, t('Add medicine'), () => Navigator.push(
+        return _gfab(context, Icons.add_rounded, t('Add medicine'), () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => MedicineWizard(profileId: filter)),
           ));
       case 2:
-        return _gfab(context, Icons.event_available, t('Appointments'), () => Navigator.push(
+        return _gfab(context, Icons.event_available_rounded, t('Appointments'), () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const AppointmentsScreen()),
           ));
       case 3:
-        return _gfab(context, Icons.add_a_photo_outlined, t('Add report'), () => Navigator.push(
+        return _gfab(context, Icons.add_a_photo_rounded, t('Add report'), () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => ReportEditScreen(profileId: filter)),
           ));
