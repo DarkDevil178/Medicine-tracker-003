@@ -49,7 +49,7 @@ class AppPalette {
 
 /// Dark ink or white, whichever reads better on [c].
 Color readableOn(Color c) =>
-    c.computeLuminance() > 0.45 ? const Color(0xFF161926) : Colors.white;
+    c.computeLuminance() > 0.33 ? const Color(0xFF161926) : Colors.white;
 
 class AppThemeDef {
   final String id;
