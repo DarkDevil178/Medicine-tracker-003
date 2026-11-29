@@ -7,6 +7,7 @@ import '../data/app_state.dart';
 import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../theme/app_themes.dart';
+import 'ui.dart';
 
 /// Icons used for the built-in animated avatars.
 const avatarIcons = <IconData>[
@@ -24,11 +25,7 @@ const avatarIcons = <IconData>[
   Icons.local_florist,
 ];
 
-AppPalette paletteOf(BuildContext context) {
-  final state = context.read<AppState>();
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  return dark ? state.theme.dark : state.theme.light;
-}
+AppPalette paletteOf(BuildContext context) => AppColors.of(context);
 
 Color profileColor(BuildContext context, Profile p) {
   final colors = paletteOf(context).profileColors;
@@ -94,7 +91,23 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
       child: Container(
         width: widget.size,
         height: widget.size,
-        decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(widget.color, Colors.white, 0.25)!,
+              widget.color,
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+                color: widget.color.withValues(alpha: 0.45),
+                blurRadius: widget.size * 0.3,
+                offset: Offset(0, widget.size * 0.08)),
+          ],
+        ),
         child: Icon(icon, color: fg, size: widget.size * 0.58),
       ),
     );
@@ -133,28 +146,19 @@ IconData formIcon(MedForm f) {
   }
 }
 
-/// Round pill icon, tinted with the pill colour if one is set.
+/// Gradient pill bubble, tinted with the pill colour if one is set.
 class PillIcon extends StatelessWidget {
-  const PillIcon({super.key, required this.medicine, this.size = 44});
+  const PillIcon({super.key, required this.medicine, this.size = 46});
   final Medicine medicine;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bg = medicine.pillColor != null
+    final p = AppColors.of(context);
+    final c = medicine.pillColor != null
         ? Color(medicine.pillColor!)
-        : scheme.primary.withValues(alpha: 0.14);
-    final fg = medicine.pillColor != null ? readableOn(bg) : scheme.primary;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(size * 0.32),
-      ),
-      child: Icon(formIcon(medicine.form), color: fg, size: size * 0.55),
-    );
+        : p.profileColors[(medicine.id ?? 0) % p.profileColors.length];
+    return IconBubble(icon: formIcon(medicine.form), color: c, size: size);
   }
 }
 
@@ -166,14 +170,10 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding ?? EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color ?? Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: child,
+    return GlassCard(
+      padding: padding ?? const EdgeInsets.all(18),
+      color: color,
+      child: SizedBox(width: double.infinity, child: child),
     );
   }
 }
@@ -184,23 +184,7 @@ class StatusChip extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: Color.lerp(color, Theme.of(context).colorScheme.onSurface, 0.35),
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CountBadge(label, color: color);
 }
 
 /// A tick that pops in when a dose is marked taken.

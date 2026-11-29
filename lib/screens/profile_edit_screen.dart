@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../l10n/strings.dart';
 import '../platform/native_bridge.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 
 const relations = ['Self', 'Mother', 'Father', 'Spouse', 'Child', 'Grandparent', 'Other'];
 
@@ -286,10 +287,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: Size.fromHeight(56)),
+          child: GradientButton(
+            label: t('Save profile'),
+            icon: Icons.check_rounded,
             onPressed: _save,
-            child: Text(t('Save profile'), style: TextStyle(fontSize: 16)),
           ),
         ),
       ),

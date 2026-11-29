@@ -31,10 +31,10 @@ class AppState extends ChangeNotifier {
   String setting(String k, [String fallback = '']) => _settings[k] ?? fallback;
 
   bool get onboarded => _settings['onboarded'] == '1';
-  String get themeId => _settings['theme'] ?? 'blush';
+  String get themeId => _settings['theme'] ?? 'neon';
   String get language => _settings['language'] ?? 'en';
   ThemeMode get themeMode {
-    switch (_settings['mode']) {
+    switch (_settings['mode'] ?? 'dark') {
       case 'light':
         return ThemeMode.light;
       case 'dark':

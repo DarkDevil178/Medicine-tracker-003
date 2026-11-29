@@ -5,6 +5,7 @@ import '../data/app_state.dart';
 import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 
 const purposes = [
   'BP', 'Cholesterol', 'Sugar', 'Thyroid', 'Heart', 'Pain',
@@ -190,7 +191,13 @@ class _MedicineWizardState extends State<MedicineWizard> {
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: (_step + 1) / stepTitles.length),
               duration: Duration(milliseconds: 280),
-              builder: (context, v, _) => LinearProgressIndicator(value: v),
+              builder: (context, v, _) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(value: v, minHeight: 6),
+                ),
+              ),
             ),
           ),
         ),
@@ -225,12 +232,10 @@ class _MedicineWizardState extends State<MedicineWizard> {
                 if (_step == 6) SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                        minimumSize: Size.fromHeight(56)),
+                  child: GradientButton(
+                    label: last ? t('Save medicine') : t('Next'),
+                    icon: last ? Icons.check_rounded : Icons.arrow_forward_rounded,
                     onPressed: last ? _save : _next,
-                    child: Text(last ? t('Save medicine') : t('Next'),
-                        style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ],

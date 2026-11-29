@@ -9,6 +9,7 @@ import '../l10n/strings.dart';
 import '../logic/stats.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 import 'today_screen.dart';
 
 class StatsScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final state = context.watch<AppState>();
     final filter = context.watch<ProfileFilter>().value;
     final scheme = Theme.of(context).colorScheme;
+    final pal = AppColors.of(context);
     final r = Stats.compute(state, _days, filter);
     final adherence = r.adherence;
     final streak = state.streaksEnabled ? Stats.streak(state, filter) : 0;
@@ -36,7 +38,7 @@ class _StatsScreenState extends State<StatsScreen> {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            padding: const EdgeInsets.fromLTRB(22, 18, 20, 4),
             child: Text(t('Stats'),
                 style: Theme.of(context)
                     .textTheme
@@ -58,59 +60,83 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SectionCard(
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 120,
-                    height: 120,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          height: 120,
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: adherence ?? 0),
-                            duration: const Duration(milliseconds: 700),
-                            curve: Curves.easeOutCubic,
-                            builder: (context, v, _) => CircularProgressIndicator(
-                              value: v,
-                              strokeWidth: 12,
-                              strokeCap: StrokeCap.round,
-                              color: StatusColors.taken,
-                              backgroundColor: StatusColors.taken.withValues(alpha: 0.15),
-                            ),
+            child: FadeSlideIn(
+              child: GlassCard(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    ProgressRing(
+                      value: adherence ?? 0,
+                      size: 124,
+                      stroke: 14,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(adherence == null ? '–' : '${(adherence * 100).round()}%',
+                              style: const TextStyle(
+                                  fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                          Text(t('Doses taken'),
+                              style: TextStyle(fontSize: 11, color: pal.textSecondary)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t('Daily adherence'),
+                              style: TextStyle(
+                                  color: pal.textSecondary, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text('${r.taken} / ${r.scheduled}',
+                              style: const TextStyle(
+                                  fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1.2)),
+                          const SizedBox(height: 6),
+                          CountBadge(
+                            r.notTaken.isEmpty
+                                ? t('Nothing missed. Well done!')
+                                : tf('Missed and skipped ({n})', {'n': r.notTaken.length}),
+                            color: r.notTaken.isEmpty ? StatusColors.taken : StatusColors.missed,
                           ),
-                        ),
-                        Text(
-                          adherence == null ? '–' : '${(adherence * 100).round()}%',
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t('Doses taken'),
-                            style: TextStyle(color: scheme.onSurfaceVariant)),
-                        Text('${r.taken} / ${r.scheduled}',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 10),
-                        Text(t('On time (within 30 min)'),
-                            style: TextStyle(color: scheme.onSurfaceVariant)),
-                        Text(
-                          r.onTimeRate == null ? '–' : '${(r.onTimeRate! * 100).round()}%',
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FadeSlideIn(
+                    index: 1,
+                    child: StatTile(
+                      color: pal.profileColors[1 % pal.profileColors.length],
+                      icon: Icons.timer_rounded,
+                      label: t('On time (within 30 min)'),
+                      value: r.onTimeRate == null ? '–' : '${(r.onTimeRate! * 100).round()}%',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FadeSlideIn(
+                    index: 2,
+                    child: StatTile(
+                      color: state.streaksEnabled ? StatusColors.refill : pal.profileColors[2 % pal.profileColors.length],
+                      icon: state.streaksEnabled ? Icons.local_fire_department_rounded : Icons.check_circle_rounded,
+                      label: state.streaksEnabled ? t('Streaks and badges') : t('Doses taken'),
+                      value: state.streaksEnabled ? '$streak' : '${r.taken}',
+                      sub: state.streaksEnabled ? tf('{n} day streak', {'n': streak}) : null,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           if (state.streaksEnabled) ...[
@@ -120,18 +146,36 @@ class _StatsScreenState extends State<StatsScreen> {
               child: _StreakCard(streak: streak),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t('Daily adherence'),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                  const SizedBox(height: 12),
-                  SizedBox(height: 150, child: _BarChart(days: r.days)),
-                ],
+            child: FadeSlideIn(
+              index: 3,
+              child: GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(t('Daily adherence'),
+                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                        ),
+                        CountBadge(adherence == null ? '–' : '${(adherence * 100).round()}%'),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    AreaChart(
+                      values: r.days.map((d) => d.adherence).toList(),
+                      labels: r.days
+                          .map((d) => _days <= 7
+                              ? t(weekdayShort[d.day.weekday - 1])
+                              : '${d.day.day}/${d.day.month}')
+                          .toList(),
+                      height: 170,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -166,10 +210,10 @@ class _StatsScreenState extends State<StatsScreen> {
                                     style: const TextStyle(fontWeight: FontWeight.w600)),
                                 const SizedBox(height: 4),
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(99),
                                   child: LinearProgressIndicator(
                                     value: ms.adherence,
-                                    minHeight: 8,
+                                    minHeight: 10,
                                     color: _colorFor(ms.adherence),
                                     backgroundColor: _colorFor(ms.adherence).withValues(alpha: 0.15),
                                   ),

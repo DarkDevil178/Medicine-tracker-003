@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../data/models.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 import 'medicine_detail_screen.dart';
 import 'today_screen.dart';
 
@@ -44,7 +45,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
+              padding: EdgeInsets.fromLTRB(22, 18, 20, 4),
               child: Text(t('Medicines'),
                   style: Theme.of(context)
                       .textTheme
@@ -102,7 +103,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
               itemCount: entry.value.length,
               itemBuilder: (context, i) => Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: MedicineCard(medicine: entry.value[i]),
+                child: FadeSlideIn(index: i, child: MedicineCard(medicine: entry.value[i])),
               ),
             ),
           ],
@@ -120,54 +121,99 @@ class MedicineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = medicine;
-    final scheme = Theme.of(context).colorScheme;
+    final p = AppColors.of(context);
     final left = m.daysLeft();
-    Widget? badge;
+    Color stockColor = StatusColors.taken;
+    String? stockLabel;
+    double? stockValue;
     if (left != null) {
+      stockValue = (left / 30).clamp(0.0, 1.0);
       if (m.stock != null && m.stock! <= 0) {
-        badge = StatusChip(label: t('Out of stock'), color: StatusColors.missed);
+        stockColor = StatusColors.missed;
+        stockLabel = t('Out of stock');
       } else if (left <= m.refillDays) {
-        badge = StatusChip(label: '${t('Refill soon')} · ${tf('{n} days', {'n': left})}', color: StatusColors.refill);
+        stockColor = StatusColors.refill;
+        stockLabel = '${t('Refill soon')} · ${tf('{n} days', {'n': left})}';
       } else {
-        badge = StatusChip(label: tf('{n} days left', {'n': left}), color: StatusColors.taken);
+        stockLabel = tf('{n} days left', {'n': left});
       }
     }
-    return Material(
-      color: scheme.surface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => MedicineDetailScreen(medicineId: m.id!))),
-        child: Padding(
-          padding: EdgeInsets.all(14),
-          child: Row(
+    return GlassCard(
+      padding: const EdgeInsets.all(14),
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => MedicineDetailScreen(medicineId: m.id!))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              PillIcon(medicine: m, size: 48),
-              SizedBox(width: 14),
+              PillIcon(medicine: m, size: 56),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(m.displayName,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    SizedBox(height: 2),
-                    Text(
-                      [
-                        m.doseText,
-                        if (m.purpose.isNotEmpty) m.purpose,
-                        m.schedule.summary(),
-                      ].join(' · '),
-                      style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        CountBadge(m.doseText, color: p.accent2),
+                        CountBadge(m.schedule.summary(), color: p.accent),
+                        if (m.purpose.isNotEmpty) CountBadge(t(m.purpose), color: StatusColors.taken),
+                        if (m.critical) CountBadge(t('Critical'), color: StatusColors.missed),
+                      ],
                     ),
-                    if (badge != null) ...[SizedBox(height: 8), badge],
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right),
+              Icon(Icons.chevron_right_rounded, color: p.textSecondary),
             ],
           ),
-        ),
+          if (stockValue != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Icon(Icons.inventory_2_rounded, size: 15, color: stockColor),
+                const SizedBox(width: 6),
+                Text(stockLabel ?? '',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: stockColor)),
+                const Spacer(),
+                Text('${formatAmount(m.stock!)} ${m.form.unit(m.stock!)}',
+                    style: TextStyle(fontSize: 12, color: p.textSecondary)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: stockValue),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutCubic,
+                builder: (context, v, _) => Stack(
+                  children: [
+                    Container(height: 8, color: p.textSecondary.withValues(alpha: 0.15)),
+                    FractionallySizedBox(
+                      widthFactor: v,
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                              colors: [stockColor, Color.lerp(stockColor, Colors.white, 0.3)!]),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

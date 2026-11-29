@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/app_state.dart';
 import '../l10n/strings.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 import '../platform/native_bridge.dart';
 import 'profile_edit_screen.dart';
 import 'reliability_screen.dart';
@@ -120,8 +121,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: FilledButton(
-            style: FilledButton.styleFrom(minimumSize: Size.fromHeight(56)),
+          child: GradientButton(
+            label: _step == 0 ? t('Get started') : _step == 1 ? t('Next') : t('Done'),
+            icon: _step == 2 ? Icons.check_rounded : Icons.arrow_forward_rounded,
             onPressed: () async {
               if (_step == 0) {
                 if (state.profiles.isEmpty) {
@@ -139,8 +141,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 await state.setSetting('onboarded', '1');
               }
             },
-            child: Text(_step == 0 ? t('Get started') : _step == 1 ? t('Next') : t('Done'),
-                style: TextStyle(fontSize: 16)),
           ),
         ),
       ),

@@ -10,6 +10,7 @@ import '../logic/schedule_engine.dart';
 import '../platform/native_bridge.dart';
 import '../theme/app_themes.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 import 'today_screen.dart';
 
 /// Full-screen, call-style page shown when medicines are due.
@@ -87,7 +88,18 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
         if (!didPop) _close();
       },
       child: Scaffold(
-        body: SafeArea(
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.lerp(color, Colors.black, 0.15)!,
+                Color.lerp(AppColors.of(context).accent2, Colors.black, 0.45)!,
+              ],
+            ),
+          ),
+          child: SafeArea(
           child: Column(
             children: [
               const SizedBox(height: 24),
@@ -98,7 +110,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                   animation: _pulse,
                   builder: (context, child) {
                     return CustomPaint(
-                      painter: _RingsPainter(_pulse.value, color),
+                      painter: _RingsPainter(_pulse.value, Colors.white),
                       child: child,
                     );
                   },
@@ -115,14 +127,20 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                     ? t('Test alarm')
                     : tf('Time for {name}\'s medicines', {'name': who}),
                 textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5),
               ),
-              const SizedBox(height: 4),
-              Text(timeText,
-                  style: TextStyle(fontSize: 18, color: scheme.onSurfaceVariant)),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(timeText,
+                    style: const TextStyle(
+                        fontSize: 18, color: Colors.white, fontWeight: FontWeight.w800)),
+              ),
               const SizedBox(height: 16),
               Expanded(
                 child: widget.test
@@ -131,7 +149,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                         child: Text(
                           t('If you heard the ring with the phone locked, reminders will work.'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16, color: Colors.white),
                         ),
                       )
                     : ListView(
@@ -147,7 +165,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                                     const SizedBox(width: 8),
                                     Text(p.name,
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.w700, fontSize: 16)),
+                                            color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
                                   ],
                                 ),
                               ),
@@ -165,18 +183,18 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                 child: Column(
                   children: [
                     if (!widget.test && pending.isNotEmpty)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(64),
-                          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                        ),
+                      GradientButton(
+                        label: pending.length > 1 ? t('Take all') : t('Taken'),
+                        icon: Icons.check_circle_rounded,
+                        height: 66,
+                        fontSize: 20,
+                        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF1F3FF)]),
+                        foreground: color,
                         onPressed: () async {
                           for (final d in pending) {
                             await state.markDose(d, DoseStatus.taken);
                           }
                         },
-                        icon: const Icon(Icons.check_circle, size: 28),
-                        label: Text(pending.length > 1 ? t('Take all') : t('Taken')),
                       ),
                     const SizedBox(height: 10),
                     Row(
@@ -185,7 +203,10 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                           Expanded(
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(56)),
+                                  minimumSize: const Size.fromHeight(56),
+                                  foregroundColor: Colors.white,
+                                  backgroundColor: Colors.white.withValues(alpha: 0.14),
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35))),
                               onPressed: () => _close(),
                               icon: const Icon(Icons.snooze),
                               label: Text(_snoozesLeft == 2
@@ -196,7 +217,8 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                         if (!widget.test && _snoozesLeft > 0) const SizedBox(width: 10),
                         Expanded(
                           child: TextButton(
-                            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                            style: TextButton.styleFrom(
+                                minimumSize: const Size.fromHeight(56), foregroundColor: Colors.white),
                             onPressed: () => _close(toBack: widget.test),
                             child: Text(widget.test ? t('Close') : t('Open app')),
                           ),
@@ -207,6 +229,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
