@@ -24,3 +24,6 @@ pubspec.lock
 
 # Build output
 /dist/
+
+# Rendered screenshots (published to the screenshots branch by CI)
+/screenshot_test/goldens/

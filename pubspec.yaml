@@ -20,6 +20,11 @@ dependencies:
   open_filex: any
   pdf: any
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: any
+
 flutter:
   uses-material-design: true
   fonts:

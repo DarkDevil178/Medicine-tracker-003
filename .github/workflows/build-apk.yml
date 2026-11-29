@@ -41,6 +41,24 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
+      - name: Render screenshots
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq libsqlite3-dev > /dev/null 2>&1 || true
+          flutter test --update-goldens screenshot_test/
+
+      - name: Publish screenshots to the screenshots branch
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -d screenshot_test/goldens ]; then
+            cd screenshot_test/goldens
+            git init -q && git checkout -q -b screenshots
+            git add -A
+            git -c user.name=ci -c user.email=ci@example.com commit -qm "Screenshots for build ${{ github.run_number }}"
+            git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" screenshots
+          fi
+
       - name: Analyze code (report only)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
 
