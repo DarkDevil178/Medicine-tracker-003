@@ -72,7 +72,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(adherence == null ? '–' : '${(adherence * 100).round()}%',
+                          Text(adherence == null ? '-' : '${(adherence * 100).round()}%',
                               style: const TextStyle(
                                   fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -1)),
                           Text(t('Doses taken'),
@@ -120,7 +120,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       icon: Icons.timer_rounded,
                       label: t('On time'),
                       sub: t('within 30 min'),
-                      value: r.onTimeRate == null ? '–' : '${(r.onTimeRate! * 100).round()}%',
+                      value: r.onTimeRate == null ? '-' : '${(r.onTimeRate! * 100).round()}%',
                     ),
                   ),
                 ),
@@ -162,7 +162,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           child: Text(t('Daily adherence'),
                               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                         ),
-                        CountBadge(adherence == null ? '–' : '${(adherence * 100).round()}%'),
+                        CountBadge(adherence == null ? '-' : '${(adherence * 100).round()}%'),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -401,7 +401,7 @@ class _StreakCard extends StatelessWidget {
                 Column(
                   children: [
                     CircleAvatar(
-                      radius: 24,
+                      radius: 20,
                       backgroundColor: streak >= b
                           ? StatusColors.refill
                           : scheme.outlineVariant.withValues(alpha: 0.4),

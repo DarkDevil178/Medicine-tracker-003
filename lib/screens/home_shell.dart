@@ -27,19 +27,19 @@ class _HomeShellState extends State<HomeShell> {
     final p = AppColors.of(context);
     return Tooltip(
       message: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 62,
-          height: 62,
-          decoration: BoxDecoration(
-            gradient: p.accentGradient,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: [
-              BoxShadow(color: p.accent.withValues(alpha: 0.5), blurRadius: 20, offset: const Offset(0, 8)),
-            ],
+      child: Pressable(
+        child: SizedBox(
+          width: 58,
+          height: 58,
+          child: Material(
+            color: p.accent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: onTap,
+              child: Icon(icon, color: p.onAccent, size: 28),
+            ),
           ),
-          child: Icon(icon, color: p.onAccent, size: 30),
         ),
       ),
     );
@@ -79,7 +79,6 @@ class _HomeShellState extends State<HomeShell> {
       StatsScreen(),
     ];
     return Scaffold(
-      extendBody: true,
       body: IndexedStack(index: _tab, children: pages),
       floatingActionButton: _fab(context, filter),
       bottomNavigationBar: GlassNavBar(

@@ -163,7 +163,7 @@ class MedicineCard extends StatelessWidget {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        CountBadge(m.doseText, color: p.accent2),
+                        CountBadge(m.doseText, color: p.accent),
                         CountBadge(m.schedule.summary(), color: p.accent),
                         if (m.purpose.isNotEmpty) CountBadge(t(m.purpose), color: StatusColors.taken),
                         if (m.critical) CountBadge(t('Critical'), color: StatusColors.missed),
@@ -202,10 +202,7 @@ class MedicineCard extends StatelessWidget {
                       widthFactor: v,
                       child: Container(
                         height: 8,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              colors: [stockColor, Color.lerp(stockColor, Colors.white, 0.3)!]),
-                        ),
+                        color: stockColor,
                       ),
                     ),
                   ],

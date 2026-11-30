@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AnimatedAvatar(avatar: 9, color: Color(0xFF9267FE), size: 120),
+          AnimatedAvatar(avatar: 9, color: Color(0xFFC93A62), size: 120),
           SizedBox(height: 32),
           Text(t('#003 Medicine Tracker'),
               textAlign: TextAlign.center,

@@ -254,10 +254,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Container(
         margin: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          gradient: selected ? AppColors.of(context).accentGradient : null,
-          color: selected ? null : (isToday ? scheme.primary.withValues(alpha: 0.14) : AppColors.of(context).glass),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? Colors.transparent : AppColors.of(context).glassBorder),
+          color: selected
+              ? AppColors.of(context).accent
+              : (isToday ? AppColors.of(context).accentSoft : Colors.transparent),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

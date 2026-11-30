@@ -253,18 +253,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     margin: const EdgeInsets.symmetric(horizontal: 2.5),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      gradient: sel ? p.accentGradient : null,
-                      color: sel ? null : p.glass,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: sel ? Colors.transparent : p.glassBorder),
-                      boxShadow: sel
-                          ? [
-                              BoxShadow(
-                                  color: p.accent.withValues(alpha: 0.4),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 6))
-                            ]
-                          : null,
+                      color: sel ? p.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
                       children: [
@@ -288,7 +278,7 @@ class _TodayScreenState extends State<TodayScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isToday
-                                ? (sel ? p.onAccent : p.accent)
+                                ? (sel ? p.onAccent : inkAccent(p))
                                 : Colors.transparent,
                           ),
                         ),
@@ -379,7 +369,7 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 }
 
-/// Gradient hero: progress ring, counts and the next dose with a Take button.
+/// Today summary: type-led count, accent ring and the next dose.
 class _HeroCard extends StatelessWidget {
   const _HeroCard({required this.taken, required this.total, required this.next, required this.isToday});
   final int taken;
@@ -391,9 +381,7 @@ class _HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = AppColors.of(context);
     final state = context.read<AppState>();
-    const ink = Colors.white;
-    final c1 = deepen(p.accent);
-    final c2 = deepen(p.accent2);
+    final ink = inkAccent(p);
     final value = total == 0 ? 0.0 : taken / total;
     String? when;
     if (next.isNotEmpty) {
@@ -406,167 +394,120 @@ class _HeroCard extends StatelessWidget {
                   ? tf('In {h} h {m} min', {'h': diff.inHours, 'm': diff.inMinutes % 60})
                   : tf('In {n} min', {'n': diff.inMinutes});
     }
+    final multi = next.map((x) => x.profile.id).toSet().length > 1;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [c1, c2],
-          ),
-          boxShadow: [
-            BoxShadow(
-                color: c1.withValues(alpha: 0.35), blurRadius: 26, offset: const Offset(0, 10)),
-          ],
-        ),
-        child: Stack(
+      child: GlassCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Decorative circles.
-            Positioned(
-              right: -40,
-              top: -50,
-              child: Container(
-                width: 170,
-                height: 170,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.10)),
-              ),
-            ),
-            Positioned(
-              left: -30,
-              bottom: -60,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ProgressRing(
-                        value: value,
-                        size: 96,
-                        stroke: 10,
-                        colors: [Colors.white, Colors.white.withValues(alpha: 0.85)],
-                        trackColor: Colors.white.withValues(alpha: 0.22),
-                        child: Text('${(value * 100).round()}%',
-                            style: TextStyle(
-                                color: ink, fontSize: 22, fontWeight: FontWeight.w800)),
+                      Text(isToday ? t('Today') : t('Doses taken'),
+                          style: TextStyle(
+                              color: p.textSecondary, fontWeight: FontWeight.w600, fontSize: 14)),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(children: [
+                          TextSpan(
+                              text: '$taken',
+                              style: TextStyle(
+                                  fontSize: 44, fontWeight: FontWeight.w800, letterSpacing: -1.5, color: p.text)),
+                          TextSpan(
+                              text: ' / $total',
+                              style: TextStyle(
+                                  fontSize: 22, fontWeight: FontWeight.w700, color: p.textSecondary)),
+                        ]),
                       ),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(isToday ? t('Today') : t('Doses taken'),
-                                style: TextStyle(
-                                    color: ink.withValues(alpha: 0.8),
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13)),
-                            const SizedBox(height: 2),
-                            Text(tf('{a} of {b} taken', {'a': taken, 'b': total}),
-                                style: TextStyle(
-                                    color: ink,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.6)),
-                            if (taken == total && total > 0)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.celebration_rounded, color: ink, size: 18),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(t('All done'),
-                                          style: TextStyle(color: ink, fontWeight: FontWeight.w700)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
+                      Text(
+                        taken == total && total > 0 ? t('All done') : tf('{a} of {b} taken', {'a': taken, 'b': total}),
+                        style: TextStyle(
+                            color: taken == total && total > 0 ? StatusColors.taken : p.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5),
                       ),
                     ],
                   ),
-                  if (next.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.alarm_rounded, color: ink, size: 18),
-                              const SizedBox(width: 6),
-                              Text(
-                                  '${t('Next dose')} · ${formatMinutes(next.first.at.hour * 60 + next.first.at.minute)}',
-                                  style: TextStyle(
-                                      color: ink, fontWeight: FontWeight.w800, fontSize: 14)),
-                              const Spacer(),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
-                                child: Text(when ?? '',
-                                    style: TextStyle(
-                                        color: ink, fontSize: 12, fontWeight: FontWeight.w800)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          for (final d in next.take(3))
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
+                ),
+                ProgressRing(
+                  value: value,
+                  size: 84,
+                  stroke: 9,
+                  child: Text('${(value * 100).round()}%',
+                      style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+            if (next.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.accentSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.alarm_rounded, color: ink, size: 18),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                              '${t('Next dose')}  ${formatMinutes(next.first.at.hour * 60 + next.first.at.minute)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 14)),
+                        ),
+                        Text(when ?? '',
+                            style: TextStyle(color: p.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    for (final d in next.take(3))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
                               child: Text(
-                                '${d.medicine.displayName} · ${d.medicine.doseText}${next.map((x) => x.profile.id).toSet().length > 1 ? ' · ${d.profile.name}' : ''}',
+                                '${d.medicine.displayName}  ${d.medicine.doseText}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    color: ink, fontSize: 15, fontWeight: FontWeight.w700),
+                                style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700),
                               ),
                             ),
-                          if (next.length > 3)
-                            Text('+${next.length - 3}',
-                                style: TextStyle(color: ink.withValues(alpha: 0.8))),
-                          Text(next.first.foodLabel,
-                              style: TextStyle(color: ink.withValues(alpha: 0.8), fontSize: 13)),
-                          const SizedBox(height: 12),
-                          GradientButton(
-                            label: next.length > 1 ? t('Take all now') : t('Take now'),
-                            icon: Icons.check_circle_rounded,
-                            height: 50,
-                            gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
-                            foreground: c1,
-                            onPressed: () async {
-                              for (final d in next) {
-                                await state.markDose(d, DoseStatus.taken);
-                              }
-                            },
-                          ),
-                        ],
+                            if (multi)
+                              Text(d.profile.name,
+                                  style: TextStyle(color: p.textSecondary, fontSize: 13)),
+                          ],
+                        ),
                       ),
+                    if (next.length > 3)
+                      Text('+${next.length - 3}', style: TextStyle(color: p.textSecondary)),
+                    Text(next.first.foodLabel, style: TextStyle(color: p.textSecondary, fontSize: 13)),
+                    const SizedBox(height: 12),
+                    GradientButton(
+                      label: next.length > 1 ? t('Take all now') : t('Take now'),
+                      icon: Icons.check_rounded,
+                      height: 50,
+                      onPressed: () async {
+                        for (final d in next) {
+                          await state.markDose(d, DoseStatus.taken);
+                        }
+                      },
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -593,10 +534,9 @@ class ProfileFilterBar extends StatelessWidget {
             duration: const Duration(milliseconds: 220),
             padding: const EdgeInsets.fromLTRB(5, 5, 14, 5),
             decoration: BoxDecoration(
-              gradient: selected ? p.accentGradient : null,
-              color: selected ? null : p.glass,
+              color: selected ? p.accentSoft : p.surface,
               borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: selected ? Colors.transparent : p.glassBorder),
+              border: Border.all(color: selected ? Colors.transparent : p.line),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -607,7 +547,7 @@ class ProfileFilterBar extends StatelessWidget {
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5,
-                        color: selected ? p.onAccent : p.text)),
+                        color: selected ? inkAccent(p) : p.text)),
               ],
             ),
           ),
@@ -627,10 +567,10 @@ class ProfileFilterBar extends StatelessWidget {
             lead: CircleAvatar(
               radius: 15,
               backgroundColor: filter.value == null
-                  ? Colors.white.withValues(alpha: 0.25)
-                  : p.accent.withValues(alpha: 0.18),
+                  ? p.accent
+                  : p.accentSoft,
               child: Icon(Icons.groups_rounded,
-                  size: 18, color: filter.value == null ? p.onAccent : p.accent),
+                  size: 18, color: filter.value == null ? p.onAccent : inkAccent(p)),
             ),
             onTap: () => filter.value = null,
           ),
@@ -683,17 +623,11 @@ class DoseTile extends StatelessWidget {
             child: GestureDetector(
               onTap: () => state.markDose(dose, DoseStatus.taken),
               child: Container(
-                width: 48,
-                height: 48,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  gradient: p.accentGradient,
-                  borderRadius: BorderRadius.circular(17),
-                  boxShadow: [
-                    BoxShadow(
-                        color: p.accent.withValues(alpha: 0.4),
-                        blurRadius: 12,
-                        offset: const Offset(0, 5)),
-                  ],
+                  color: p.accent,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(Icons.check_rounded, color: p.onAccent, size: 26),
               ),
@@ -713,7 +647,7 @@ class DoseTile extends StatelessWidget {
       opacity: done ? 0.72 : 1,
       child: GlassCard(
         padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-        radius: 24,
+        radius: 20,
         borderColor: log?.status == DoseStatus.missed
             ? StatusColors.missed.withValues(alpha: 0.55)
             : (m.critical && log == null ? StatusColors.missed.withValues(alpha: 0.35) : null),
@@ -747,13 +681,13 @@ class DoseTile extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.schedule_rounded,
-                          size: 13, color: isLate ? StatusColors.missed : p.accent2),
+                          size: 13, color: isLate ? StatusColors.missed : inkAccent(p)),
                       const SizedBox(width: 4),
                       Text(formatMinutes(dose.at.hour * 60 + dose.at.minute),
                           style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
-                              color: isLate ? StatusColors.missed : p.accent2)),
+                              color: isLate ? StatusColors.missed : inkAccent(p))),
                       if (m.critical) ...[
                         const SizedBox(width: 6),
                         const Icon(Icons.priority_high_rounded, size: 14, color: StatusColors.missed),
@@ -781,10 +715,16 @@ class DoseTile extends StatelessWidget {
                       )),
                   const SizedBox(height: 3),
                   Text(
-                    [m.doseText, if (m.purpose.isNotEmpty) m.purpose, dose.foodLabel].join(' · '),
-                    maxLines: 2,
+                    [m.doseText, if (m.purpose.isNotEmpty) m.purpose].join(' · '),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 13, color: p.textSecondary),
+                  ),
+                  Text(
+                    dose.foodLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, color: p.textSecondary),
                   ),
                   if (log != null && log.status == DoseStatus.taken)
                     Padding(
@@ -834,7 +774,7 @@ class DoseTile extends StatelessWidget {
       alignment: a,
       padding: EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(24)),
+          color: c.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(20)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [Icon(icon, color: c), SizedBox(width: 6), Text(label)],

@@ -39,7 +39,7 @@ class AnimatedAvatar extends StatefulWidget {
     required this.avatar,
     required this.color,
     this.size = 44,
-    this.animate = true,
+    this.animate = false,
   });
 
   final int avatar;
@@ -91,23 +91,7 @@ class _AnimatedAvatarState extends State<AnimatedAvatar>
       child: Container(
         width: widget.size,
         height: widget.size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(widget.color, Colors.white, 0.25)!,
-              widget.color,
-            ],
-          ),
-          boxShadow: [
-            BoxShadow(
-                color: widget.color.withValues(alpha: 0.45),
-                blurRadius: widget.size * 0.3,
-                offset: Offset(0, widget.size * 0.08)),
-          ],
-        ),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
         child: Icon(icon, color: fg, size: widget.size * 0.58),
       ),
     );
@@ -146,7 +130,7 @@ IconData formIcon(MedForm f) {
   }
 }
 
-/// Gradient pill bubble, tinted with the pill colour if one is set.
+/// Tinted pill tile, tinted with the pill colour if one is set.
 class PillIcon extends StatelessWidget {
   const PillIcon({super.key, required this.medicine, this.size = 46});
   final Medicine medicine;

@@ -32,19 +32,20 @@ class AppPalette {
 
   bool get isDark => brightness == Brightness.dark;
   Color get onAccent => readableOn(Color.lerp(accent, accent2, 0.5)!);
-  LinearGradient get accentGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [accent, accent2],
-      );
+  /// Kept for API compatibility: a flat fill of the single accent.
+  LinearGradient get accentGradient => LinearGradient(colors: [accent, accent]);
+
+  /// Accent at low strength, for selected states and tinted tiles.
+  Color get accentSoft => accent.withValues(alpha: isDark ? 0.16 : 0.10);
+
+  /// Hairline used for card borders and dividers.
+  Color get line => isDark
+      ? Colors.white.withValues(alpha: 0.07)
+      : const Color(0xFF14161C).withValues(alpha: 0.08);
 
   /// Translucent card fill.
-  Color get glass => isDark
-      ? surface.withValues(alpha: 0.62)
-      : Colors.white.withValues(alpha: 0.72);
-  Color get glassBorder => isDark
-      ? Colors.white.withValues(alpha: 0.09)
-      : Colors.white.withValues(alpha: 0.9);
+  Color get glass => surface;
+  Color get glassBorder => line;
 }
 
 /// Dark ink or white, whichever reads better on [c].
@@ -70,218 +71,182 @@ class StatusColors {
 const appThemes = <AppThemeDef>[
   AppThemeDef(
     'neon',
-    'Neon glass',
+    'Graphite rose',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFF3F4FB),
-      background2: Color(0xFFE7EAFA),
+      background: Color(0xFFF5F5F6),
+      background2: Color(0xFFF5F5F6),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFFE8317A),
-      accent2: Color(0xFF1E8FE0),
-      text: Color(0xFF161A33),
-      textSecondary: Color(0xFF646A8C),
-      glow1: Color(0xFFFFB3D2),
-      glow2: Color(0xFFB3DDFF),
-      profileColors: [
-        Color(0xFFFF3D8B), Color(0xFF2EA8FF), Color(0xFFB06BFF),
-        Color(0xFF2FD6B9), Color(0xFFFFB547),
-      ],
+      accent: Color(0xFFC93A62),
+      accent2: Color(0xFFC93A62),
+      text: Color(0xFF121316),
+      textSecondary: Color(0xFF5F626B),
+      glow1: Color(0xFFC93A62),
+      glow2: Color(0xFFC93A62),
+      profileColors: [Color(0xFFC93A62), Color(0xFF2F6FD6), Color(0xFF1F8A70), Color(0xFFB86E12), Color(0xFF6B54C9)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF12152B),
-      background2: Color(0xFF232850),
-      surface: Color(0xFF2A2F58),
-      accent: Color(0xFFFF3D8B),
-      accent2: Color(0xFF2EA8FF),
-      text: Color(0xFFF4F5FC),
-      textSecondary: Color(0xFF9AA0C3),
-      glow1: Color(0xFFFF3D8B),
-      glow2: Color(0xFF2EA8FF),
-      profileColors: [
-        Color(0xFFFF3D8B), Color(0xFF2EA8FF), Color(0xFFB06BFF),
-        Color(0xFF2FE0C5), Color(0xFFFFB547),
-      ],
+      background: Color(0xFF0F1013),
+      background2: Color(0xFF0F1013),
+      surface: Color(0xFF18191D),
+      accent: Color(0xFFEE6C8E),
+      accent2: Color(0xFFEE6C8E),
+      text: Color(0xFFF2F2F4),
+      textSecondary: Color(0xFF9A9CA5),
+      glow1: Color(0xFFEE6C8E),
+      glow2: Color(0xFFEE6C8E),
+      profileColors: [Color(0xFFEE6C8E), Color(0xFF6FA2F2), Color(0xFF4DC29D), Color(0xFFE5A04B), Color(0xFFA08CF0)],
     ),
   ),
   AppThemeDef(
     'blush',
-    'Blush',
+    'Violet',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFFCE5E6),
-      background2: Color(0xFFDDEEF8),
+      background: Color(0xFFF6F5F8),
+      background2: Color(0xFFF6F5F8),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFF6229EE),
-      accent2: Color(0xFF9267FE),
-      text: Color(0xFF161926),
-      textSecondary: Color(0xFF6E7288),
-      glow1: Color(0xFFF7C6D9),
-      glow2: Color(0xFFC9B8FF),
-      profileColors: [
-        Color(0xFF6229EE), Color(0xFF9267FE), Color(0xFFF49AB0),
-        Color(0xFF5BB8E8), Color(0xFFF5B85B),
-      ],
+      accent: Color(0xFF5B3FD9),
+      accent2: Color(0xFF5B3FD9),
+      text: Color(0xFF15141B),
+      textSecondary: Color(0xFF63607A),
+      glow1: Color(0xFF5B3FD9),
+      glow2: Color(0xFF5B3FD9),
+      profileColors: [Color(0xFF5B3FD9), Color(0xFFC2477A), Color(0xFF2C7FB8), Color(0xFF2E8F6A), Color(0xFFB5761A)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF15172A),
-      background2: Color(0xFF24204A),
-      surface: Color(0xFF2A2650),
-      accent: Color(0xFF7B4DFF),
-      accent2: Color(0xFFC39FF7),
-      text: Color(0xFFF4F5FC),
-      textSecondary: Color(0xFFA3A7BD),
-      glow1: Color(0xFF6229EE),
-      glow2: Color(0xFFF49AB0),
-      profileColors: [
-        Color(0xFF9267FE), Color(0xFFC39FF7), Color(0xFFF49AB0),
-        Color(0xFF8EBBFF), Color(0xFFFDD27A),
-      ],
+      background: Color(0xFF111015),
+      background2: Color(0xFF111015),
+      surface: Color(0xFF1B1A21),
+      accent: Color(0xFF9C86FF),
+      accent2: Color(0xFF9C86FF),
+      text: Color(0xFFF2F1F6),
+      textSecondary: Color(0xFF9E9BB0),
+      glow1: Color(0xFF9C86FF),
+      glow2: Color(0xFF9C86FF),
+      profileColors: [Color(0xFF9C86FF), Color(0xFFEE7FA8), Color(0xFF6DB1E8), Color(0xFF5CC79C), Color(0xFFE2A64F)],
     ),
   ),
   AppThemeDef(
     'pastel',
-    'Pastel pop',
+    'Lime',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFF4F4F8),
-      background2: Color(0xFFECEAF6),
+      background: Color(0xFFF4F5F1),
+      background2: Color(0xFFF4F5F1),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFF383847),
-      accent2: Color(0xFF6B5FA8),
-      text: Color(0xFF20202F),
-      textSecondary: Color(0xFF6B6488),
-      glow1: Color(0xFFFEDE63),
-      glow2: Color(0xFF9EE1FE),
-      profileColors: [
-        Color(0xFFFEDE63), Color(0xFFFFA15C), Color(0xFFC3F481),
-        Color(0xFFC39FF7), Color(0xFF9EE1FE),
-      ],
+      accent: Color(0xFF4C7A12),
+      accent2: Color(0xFF4C7A12),
+      text: Color(0xFF15170F),
+      textSecondary: Color(0xFF5D6355),
+      glow1: Color(0xFF4C7A12),
+      glow2: Color(0xFF4C7A12),
+      profileColors: [Color(0xFF4C7A12), Color(0xFFB4531F), Color(0xFF6A4FC4), Color(0xFF1E7FA3), Color(0xFFA8790E)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF1B1B28),
-      background2: Color(0xFF2A2A3D),
-      surface: Color(0xFF383847),
-      accent: Color(0xFFC3F481),
-      accent2: Color(0xFF9EE1FE),
-      text: Color(0xFFFFFFFF),
-      textSecondary: Color(0xFFB4B4C6),
-      glow1: Color(0xFFC39FF7),
-      glow2: Color(0xFF9EE1FE),
-      profileColors: [
-        Color(0xFFFEDE63), Color(0xFFFFA15C), Color(0xFFC3F481),
-        Color(0xFFC39FF7), Color(0xFF9EE1FE),
-      ],
+      background: Color(0xFF111210),
+      background2: Color(0xFF111210),
+      surface: Color(0xFF1B1C19),
+      accent: Color(0xFFB5E36A),
+      accent2: Color(0xFFB5E36A),
+      text: Color(0xFFF1F3EC),
+      textSecondary: Color(0xFF9EA394),
+      glow1: Color(0xFFB5E36A),
+      glow2: Color(0xFFB5E36A),
+      profileColors: [Color(0xFFB5E36A), Color(0xFFF09A6B), Color(0xFFA693F0), Color(0xFF6CC6E6), Color(0xFFE8C25A)],
     ),
   ),
   AppThemeDef(
     'night',
-    'Bold night',
+    'Forest',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFF5F5F7),
-      background2: Color(0xFFECEBF4),
+      background: Color(0xFFF3F5F3),
+      background2: Color(0xFFF3F5F3),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFF7567C9),
-      accent2: Color(0xFFE77FA8),
-      text: Color(0xFF18191E),
-      textSecondary: Color(0xFF5E5E6B),
-      glow1: Color(0xFFC9F2C6),
-      glow2: Color(0xFFFFD1E2),
-      profileColors: [
-        Color(0xFF8BC187), Color(0xFFFFAAC9), Color(0xFFFDD27A),
-        Color(0xFF7567C9),
-      ],
+      accent: Color(0xFF2F7A45),
+      accent2: Color(0xFF2F7A45),
+      text: Color(0xFF121613),
+      textSecondary: Color(0xFF5A635C),
+      glow1: Color(0xFF2F7A45),
+      glow2: Color(0xFF2F7A45),
+      profileColors: [Color(0xFF2F7A45), Color(0xFFB0493F), Color(0xFF5A57B8), Color(0xFFA27416), Color(0xFF2A7A93)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF131418),
-      background2: Color(0xFF1F2028),
-      surface: Color(0xFF26262F),
-      accent: Color(0xFF8BC187),
-      accent2: Color(0xFF7567C9),
-      text: Color(0xFFFFFFFF),
-      textSecondary: Color(0xFFA3A3B0),
-      glow1: Color(0xFF8BC187),
-      glow2: Color(0xFFFFAAC9),
-      profileColors: [
-        Color(0xFF8BC187), Color(0xFFFFAAC9), Color(0xFFFDD27A),
-        Color(0xFF7567C9),
-      ],
+      background: Color(0xFF0F1210),
+      background2: Color(0xFF0F1210),
+      surface: Color(0xFF181C19),
+      accent: Color(0xFF6FCB8A),
+      accent2: Color(0xFF6FCB8A),
+      text: Color(0xFFEEF2EF),
+      textSecondary: Color(0xFF98A39B),
+      glow1: Color(0xFF6FCB8A),
+      glow2: Color(0xFF6FCB8A),
+      profileColors: [Color(0xFF6FCB8A), Color(0xFFF08A7F), Color(0xFF9F9CF2), Color(0xFFE3B65B), Color(0xFF6CC1D8)],
     ),
   ),
   AppThemeDef(
     'midnight',
-    'Midnight blue',
+    'Cobalt',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFF4F5FC),
-      background2: Color(0xFFE4EBFA),
+      background: Color(0xFFF4F6FA),
+      background2: Color(0xFFF4F6FA),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFF3A6FD8),
-      accent2: Color(0xFF7C9CFF),
-      text: Color(0xFF24293E),
-      textSecondary: Color(0xFF5A6075),
-      glow1: Color(0xFFBFD6FF),
-      glow2: Color(0xFFFFD3CB),
-      profileColors: [
-        Color(0xFF8EBBFF), Color(0xFFF1AA9B), Color(0xFF9FE1CB),
-        Color(0xFFFAC775), Color(0xFFC39FF7),
-      ],
+      accent: Color(0xFF2F5FD0),
+      accent2: Color(0xFF2F5FD0),
+      text: Color(0xFF121726),
+      textSecondary: Color(0xFF5B6275),
+      glow1: Color(0xFF2F5FD0),
+      glow2: Color(0xFF2F5FD0),
+      profileColors: [Color(0xFF2F5FD0), Color(0xFFC24F42), Color(0xFF2D8A6E), Color(0xFFA97710), Color(0xFF7B57C7)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF1C2033),
-      background2: Color(0xFF2B3252),
-      surface: Color(0xFF323A5C),
-      accent: Color(0xFF8EBBFF),
-      accent2: Color(0xFFB9A6FF),
-      text: Color(0xFFF4F5FC),
-      textSecondary: Color(0xFFC2C6D6),
-      glow1: Color(0xFF8EBBFF),
-      glow2: Color(0xFFF1AA9B),
-      profileColors: [
-        Color(0xFF8EBBFF), Color(0xFFF1AA9B), Color(0xFF9FE1CB),
-        Color(0xFFFAC775), Color(0xFFC39FF7),
-      ],
+      background: Color(0xFF0F121A),
+      background2: Color(0xFF0F121A),
+      surface: Color(0xFF181C27),
+      accent: Color(0xFF7FA8FF),
+      accent2: Color(0xFF7FA8FF),
+      text: Color(0xFFEEF1F8),
+      textSecondary: Color(0xFF9AA1B5),
+      glow1: Color(0xFF7FA8FF),
+      glow2: Color(0xFF7FA8FF),
+      profileColors: [Color(0xFF7FA8FF), Color(0xFFF0887B), Color(0xFF62C7A2), Color(0xFFE8BB55), Color(0xFFB19AF0)],
     ),
   ),
   AppThemeDef(
     'plum',
-    'Plum peach',
+    'Terracotta',
     AppPalette(
       brightness: Brightness.light,
-      background: Color(0xFFFBF6F0),
-      background2: Color(0xFFF6E6E2),
+      background: Color(0xFFF6F4F2),
+      background2: Color(0xFFF6F4F2),
       surface: Color(0xFFFFFFFF),
-      accent: Color(0xFF48426D),
-      accent2: Color(0xFF8A6FB3),
-      text: Color(0xFF312C51),
-      textSecondary: Color(0xFF6E6890),
-      glow1: Color(0xFFF0C38E),
-      glow2: Color(0xFFF1AA9B),
-      profileColors: [
-        Color(0xFFF0C38E), Color(0xFFF1AA9B), Color(0xFF9EE1FE),
-        Color(0xFFC3F481),
-      ],
+      accent: Color(0xFFB5532F),
+      accent2: Color(0xFFB5532F),
+      text: Color(0xFF1A1614),
+      textSecondary: Color(0xFF675D58),
+      glow1: Color(0xFFB5532F),
+      glow2: Color(0xFFB5532F),
+      profileColors: [Color(0xFFB5532F), Color(0xFF3D6FA8), Color(0xFF3F8A5E), Color(0xFF8E5AB0), Color(0xFFA57A12)],
     ),
     AppPalette(
       brightness: Brightness.dark,
-      background: Color(0xFF2A2547),
-      background2: Color(0xFF3D3766),
-      surface: Color(0xFF4A4472),
-      accent: Color(0xFFF0C38E),
-      accent2: Color(0xFFF1AA9B),
-      text: Color(0xFFFFFFFF),
-      textSecondary: Color(0xFFC9C4E6),
-      glow1: Color(0xFFF0C38E),
-      glow2: Color(0xFFF1AA9B),
-      profileColors: [
-        Color(0xFFF0C38E), Color(0xFFF1AA9B), Color(0xFF9EE1FE),
-        Color(0xFFC3F481),
-      ],
+      background: Color(0xFF131110),
+      background2: Color(0xFF131110),
+      surface: Color(0xFF1D1A19),
+      accent: Color(0xFFF08A5D),
+      accent2: Color(0xFFF08A5D),
+      text: Color(0xFFF4F0EE),
+      textSecondary: Color(0xFFA69D98),
+      glow1: Color(0xFFF08A5D),
+      glow2: Color(0xFFF08A5D),
+      profileColors: [Color(0xFFF08A5D), Color(0xFF7FB0EE), Color(0xFF74C79A), Color(0xFFC59AE8), Color(0xFFE5BE55)],
     ),
   ),
 ];
@@ -305,7 +270,7 @@ class AppColors extends ThemeExtension<AppColors> {
       t < 0.5 ? this : (other as AppColors? ?? this);
 }
 
-/// Soft gradient backdrop with two glowing blobs, behind every page.
+/// Flat page background behind every route.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child, this.palette});
   final Widget child;
@@ -314,47 +279,7 @@ class AppBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palette ?? AppColors.of(context);
-    final glowA = p.isDark ? 0.28 : 0.55;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [p.background, p.background2],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(-1.1, -0.95),
-                    radius: 1.1,
-                    colors: [p.glow1.withValues(alpha: glowA), p.glow1.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(1.2, 0.35),
-                    radius: 1.0,
-                    colors: [p.glow2.withValues(alpha: glowA * 0.85), p.glow2.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          child,
-        ],
-      ),
-    );
+    return ColoredBox(color: p.background, child: child);
   }
 }
 
@@ -382,7 +307,7 @@ ThemeData buildTheme(AppPalette p) {
     tertiary: p.accent2,
     error: StatusColors.missed,
     onError: Colors.white,
-    surface: p.isDark ? Color.alphaBlend(p.surface.withValues(alpha: 0.9), p.background) : p.surface,
+    surface: p.surface,
     onSurface: p.text,
     onSurfaceVariant: p.textSecondary,
     outline: p.textSecondary.withValues(alpha: 0.45),
@@ -407,7 +332,8 @@ ThemeData buildTheme(AppPalette p) {
     colorScheme: scheme,
     fontFamily: appFont,
   );
-  final radius18 = BorderRadius.circular(18);
+  // Shape rule: cards 20, inputs and list rows 14, every button a full pill.
+  final radius18 = BorderRadius.circular(14);
   final pill = const StadiumBorder();
   final text = base.textTheme.apply(
     bodyColor: p.text,
@@ -451,15 +377,15 @@ ThemeData buildTheme(AppPalette p) {
         shape: pill,
         minimumSize: const Size(64, 50),
         foregroundColor: p.text,
-        side: BorderSide(color: p.textSecondary.withValues(alpha: 0.35)),
-        backgroundColor: p.glass,
+        side: BorderSide(color: p.textSecondary.withValues(alpha: 0.28)),
+        backgroundColor: Colors.transparent,
         textStyle: const TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700, fontSize: 15),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         shape: pill,
-        foregroundColor: p.isDark ? p.accent2 : p.accent,
+        foregroundColor: p.accent,
         textStyle: const TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700),
       ),
     ),
@@ -470,7 +396,7 @@ ThemeData buildTheme(AppPalette p) {
       backgroundColor: p.accent,
       foregroundColor: readableOn(p.accent),
       shape: const StadiumBorder(),
-      elevation: 6,
+      elevation: 0,
       extendedTextStyle: const TextStyle(fontFamily: appFont, fontWeight: FontWeight.w800),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -487,17 +413,17 @@ ThemeData buildTheme(AppPalette p) {
       shape: pill,
       side: BorderSide(color: p.glassBorder),
       backgroundColor: p.glass,
-      selectedColor: p.accent,
-      checkmarkColor: readableOn(p.accent),
+      selectedColor: p.accentSoft,
+      checkmarkColor: p.accent,
       labelStyle: TextStyle(fontFamily: appFont, fontWeight: FontWeight.w600, color: p.text),
-      secondaryLabelStyle: TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700, color: readableOn(p.accent)),
+      secondaryLabelStyle: TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700, color: p.accent),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: p.glass,
-        selectedBackgroundColor: p.accent,
-        selectedForegroundColor: readableOn(p.accent),
+        selectedBackgroundColor: p.accentSoft,
+        selectedForegroundColor: p.accent,
         foregroundColor: p.text,
         side: BorderSide(color: p.glassBorder),
         shape: pill,

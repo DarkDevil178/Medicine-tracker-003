@@ -89,16 +89,7 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
       },
       child: Scaffold(
         body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                deepen(color, 0.2),
-                deepen(Color.lerp(AppColors.of(context).accent2, Colors.black, 0.35)!, 0.12),
-              ],
-            ),
-          ),
+          color: deepen(color, 0.06),
           child: SafeArea(
           child: Column(
             children: [
@@ -116,8 +107,8 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                   },
                   child: Center(
                     child: first == null
-                        ? AnimatedAvatar(avatar: 9, color: color, size: 110)
-                        : AnimatedAvatar(avatar: first.avatar, color: color, size: 110),
+                        ? AnimatedAvatar(avatar: 9, color: color, size: 110, animate: true)
+                        : AnimatedAvatar(avatar: first.avatar, color: color, size: 110, animate: true),
                   ),
                 ),
               ),
@@ -188,8 +179,8 @@ class _RingScreenState extends State<RingScreen> with SingleTickerProviderStateM
                         icon: Icons.check_circle_rounded,
                         height: 66,
                         fontSize: 20,
-                        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF1F3FF)]),
-                        foreground: deepen(color, 0.2),
+                        background: Colors.white,
+                        foreground: deepen(color, 0.06),
                         onPressed: () async {
                           for (final d in pending) {
                             await state.markDose(d, DoseStatus.taken);
