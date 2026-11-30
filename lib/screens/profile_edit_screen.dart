@@ -252,7 +252,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
             title: Text(_birth == null ? t('Date of birth (optional)') : formatDate(_birth!)),
             subtitle: Text(t('Shown on the doctor report')),
             onTap: () async {
-              final d = await pickDate(context, _birth ?? DateTime(1960), last: DateTime.now());
+              final d = await pickDate(context, _birth ?? DateTime(1960), first: DateTime(1900), last: DateTime.now());
               if (d != null) setState(() => _birth = dateOnly(d));
             },
           ),

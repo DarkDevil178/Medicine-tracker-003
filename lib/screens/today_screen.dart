@@ -38,14 +38,34 @@ class TodayScreen extends StatefulWidget {
 
 class _TodayScreenState extends State<TodayScreen> {
   DateTime _day = dateOnly(DateTime.now());
+  DateTime _lastToday = dateOnly(DateTime.now());
+  int _dir = 1; // 1 = moved forward, -1 = moved back (week slide direction)
   Timer? _tick;
+
+  void _goTo(DateTime d) {
+    final d0 = dateOnly(d);
+    final m0 = _day.subtract(Duration(days: _day.weekday - 1));
+    final m1 = d0.subtract(Duration(days: d0.weekday - 1));
+    setState(() {
+      if (m1 != m0) _dir = m1.isAfter(m0) ? 1 : -1;
+      _day = d0;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     // Refresh every minute so "next dose" and overdue states stay current.
     _tick = Timer.periodic(Duration(minutes: 1), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      final now = dateOnly(DateTime.now());
+      setState(() {
+        // Follow midnight if the user was looking at "today".
+        if (now != _lastToday) {
+          if (_day == _lastToday) _day = now;
+          _lastToday = now;
+        }
+      });
     });
   }
 
@@ -213,7 +233,7 @@ class _TodayScreenState extends State<TodayScreen> {
             tooltip: t('Pick a date'),
             onTap: () async {
               final d = await pickDate(context, _day);
-              if (d != null) setState(() => _day = dateOnly(d));
+              if (d != null) _goTo(d);
             },
           ),
           const SizedBox(width: 10),
@@ -228,68 +248,146 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  /// Monday-to-Sunday strip for the selected week.
+  /// Month label, then the Monday-to-Sunday strip; slides between weeks.
   Widget _weekStrip(BuildContext context) {
     final p = AppColors.of(context);
     final today = dateOnly(DateTime.now());
     final monday = _day.subtract(Duration(days: _day.weekday - 1));
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
-      child: Row(
-        children: [
-          _arrow(Icons.chevron_left_rounded,
-              () => setState(() => _day = _day.subtract(const Duration(days: 7)))),
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Builder(builder: (context) {
-                final d = DateTime(monday.year, monday.month, monday.day + i);
-                final sel = d == _day;
-                final isToday = d == today;
-                return GestureDetector(
-                  onTap: () => setState(() => _day = d),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: sel ? p.accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(14),
+    final sunday = monday.add(const Duration(days: 6));
+    final thisWeek = !today.isBefore(monday) && !today.isAfter(sunday);
+    final label = monday.month == sunday.month
+        ? '${t(monthShort[monday.month - 1])} ${monday.year}'
+        : monday.year == sunday.year
+            ? '${t(monthShort[monday.month - 1])} - ${t(monthShort[sunday.month - 1])} ${sunday.year}'
+            : '${t(monthShort[monday.month - 1])} ${monday.year} - ${t(monthShort[sunday.month - 1])} ${sunday.year}';
+    final reduce = MediaQuery.of(context).disableAnimations;
+    final week = Row(
+      key: ValueKey(monday),
+      children: [
+      for (var i = 0; i < 7; i++)
+        Expanded(
+          child: Builder(builder: (context) {
+            final d = DateTime(monday.year, monday.month, monday.day + i);
+            final sel = d == _day;
+            final isToday = d == today;
+            return GestureDetector(
+              onTap: () => _goTo(d),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: sel ? p.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Text(t(weekdayShort[d.weekday - 1]),
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: sel ? p.onAccent.withValues(alpha: 0.85) : p.textSecondary)),
+                    const SizedBox(height: 4),
+                    Text('${d.day}',
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: sel ? p.onAccent : p.text)),
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isToday
+                            ? (sel ? p.onAccent : inkAccent(p))
+                            : Colors.transparent,
+                      ),
                     ),
-                    child: Column(
-                      children: [
-                        Text(t(weekdayShort[d.weekday - 1]),
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: sel ? p.onAccent.withValues(alpha: 0.85) : p.textSecondary)),
-                        const SizedBox(height: 4),
-                        Text('${d.day}',
-                            style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: sel ? p.onAccent : p.text)),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isToday
-                                ? (sel ? p.onAccent : inkAccent(p))
-                                : Colors.transparent,
-                          ),
-                        ),
-                      ],
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
+            child: SizedBox(
+              height: 34,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: Duration(milliseconds: reduce ? 0 : 220),
+                      layoutBuilder: (cur, prev) => Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [...prev, if (cur != null) cur],
+                      ),
+                      child: Text(label,
+                          key: ValueKey(label),
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w700, color: p.text)),
                     ),
                   ),
-                );
-              }),
+                  if (!thisWeek || _day != today)
+                    TextButton(
+                      onPressed: () => _goTo(today),
+                      style: TextButton.styleFrom(
+                        foregroundColor: inkAccent(p),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: Text(t('Today')),
+                    ),
+                ],
+              ),
             ),
-          _arrow(Icons.chevron_right_rounded,
-              () => setState(() => _day = _day.add(const Duration(days: 7)))),
+          ),
+          Row(
+            children: [
+              _arrow(Icons.chevron_left_rounded,
+                  () => _goTo(_day.subtract(const Duration(days: 7)))),
+              Expanded(
+                child: GestureDetector(
+                  onHorizontalDragEnd: (e) {
+                    final v = e.primaryVelocity ?? 0;
+                    if (v < -250) _goTo(_day.add(const Duration(days: 7)));
+                    if (v > 250) _goTo(_day.subtract(const Duration(days: 7)));
+                  },
+                  child: ClipRect(
+                    child: AnimatedSwitcher(
+                      duration: Duration(milliseconds: reduce ? 0 : 280),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, anim) {
+                        final incoming = child.key == ValueKey(monday);
+                        final from = incoming ? 0.35 * _dir : -0.35 * _dir;
+                        return FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween<Offset>(begin: Offset(from, 0), end: Offset.zero)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: week,
+                    ),
+                  ),
+                ),
+              ),
+              _arrow(Icons.chevron_right_rounded,
+                  () => _goTo(_day.add(const Duration(days: 7)))),
+            ],
+          ),
         ],
       ),
     );
