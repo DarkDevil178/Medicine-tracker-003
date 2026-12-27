@@ -140,8 +140,8 @@ class _DeckState extends State<Deck> with SingleTickerProviderStateMixin {
       customSemanticsActions: n < 2
           ? null
           : {
-              const CustomSemanticsAction(label: 'Send the front card to the back'): _sendBack,
-              const CustomSemanticsAction(label: 'Bring the last card to the front'): _bringForward,
+              CustomSemanticsAction(label: 'Send the front card to the back'): _sendBack,
+              CustomSemanticsAction(label: 'Bring the last card to the front'): _bringForward,
             },
       child: SizedBox(
         height: peek * strip + h,
