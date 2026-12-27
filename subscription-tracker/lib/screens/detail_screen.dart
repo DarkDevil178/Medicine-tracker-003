@@ -61,33 +61,100 @@ class DetailScreen extends StatelessWidget {
           ]),
           body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: Row(children: [
-                Mono(s, size: 60),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text('${store.fmt(s.amount)} ${s.cycleText}',
-                        style: TextStyle(fontSize: 16, color: p.mute)),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+              child: GlassCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(children: [
+                  Row(children: [
+                    Mono(s, size: 60),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.name,
+                            style: const TextStyle(
+                                fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 6, runSpacing: 6, children: [
+                          if (s.trial) Tag('Free trial', color: p.warn, icon: Icons.hourglass_bottom_rounded),
+                          if (!s.active)
+                            Tag(s.status == SubStatus.paused ? 'Paused' : 'Cancelled', color: p.mute),
+                          Tag(s.category, color: p.sub(s.color)),
+                        ]),
+                      ]),
+                    ),
                   ]),
-                ),
-              ]),
+                  const SizedBox(height: 22),
+                  Row(children: [
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        BigFigure(store.fmt(s.amount), size: 40),
+                        Text(s.cycleText,
+                            style: TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w600, color: p.mute)),
+                      ]),
+                    ),
+                    if (s.active)
+                      ProgressRing(
+                        value: cycleProgress(s),
+                        size: 92,
+                        stroke: 9,
+                        colors: [p.sub(s.color)],
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text('${s.nextDue.difference(today).inDays}',
+                              textScaler: TextScaler.noScaling,
+                              style: const TextStyle(
+                                  fontSize: 24, height: 1.1, fontWeight: FontWeight.w800)),
+                          Text(s.nextDue.difference(today).inDays == 1 ? 'day left' : 'days left',
+                              textScaler: TextScaler.noScaling,
+                              style: TextStyle(fontSize: 11, color: p.mute)),
+                        ]),
+                      ),
+                  ]),
+                ]),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(
+                    child: StatTile(
+                        color: p.sub(s.color),
+                        icon: Icons.trending_up_rounded,
+                        value: store.big(future),
+                        label: s.active ? 'In 20 years' : 'Avoided in 20 years'),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: s.active
+                        ? StatTile(
+                            color: p.accent,
+                            icon: Icons.receipt_long_rounded,
+                            value: store.fmt(sum(false)),
+                            label: 'Paid so far',
+                            sub: 'since you added it')
+                        : StatTile(
+                            color: p.good,
+                            icon: Icons.savings_outlined,
+                            value: store.fmt(sum(true)),
+                            label: 'Saved so far'),
+                  ),
+                ]),
+              ),
             ),
             Rows([
               if (s.active)
-                fact(s.trial ? 'Free trial ends' : 'Next deduction', whenText(s.nextDue))
+                fact(s.trial ? 'Free trial ends' : 'Next deduction', whenText(s.nextDue) == niceDate(s.nextDue)
+                    ? niceDate(s.nextDue)
+                    : '${whenText(s.nextDue)}, ${niceDate(s.nextDue)}')
               else
                 fact(s.status == SubStatus.paused ? 'Paused since' : 'Cancelled on',
                     niceDate(s.statusSince ?? today)),
-              fact(s.active ? 'In 20 years' : 'Would cost in 20 years', store.big(future)),
-              if (sum(false) > 0) fact('Paid since you added it', store.fmt(sum(false))),
-              if (!s.active || sum(true) > 0) fact('Saved by stopping', store.fmt(sum(true))),
+              if (!s.active && sum(false) > 0) fact('Paid before that', store.fmt(sum(false))),
+              if (s.active && sum(true) > 0) fact('Saved while paused', store.fmt(sum(true))),
               if (s.payWith.isNotEmpty) fact('Paid with', s.payWith),
-              fact('Category', s.category),
               if (s.active) fact('Reminder', reminders.isEmpty ? 'Off' : '$reminders before'.replaceFirst('same day before', 'same day')),
-            ], indent: 16),
+            ]),
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -114,19 +181,20 @@ class DetailScreen extends StatelessWidget {
                               },
                               child: const Text('I cancelled it'))),
                     ])
-                  : FilledButton(
+                  : GradientButton(
+                      icon: Icons.play_arrow_rounded,
+                      label: 'Start again',
                       onPressed: () {
                         store.setStatus(s, SubStatus.active);
                         toast(context, '${s.name} is active. Next deduction ${niceDate(s.nextDue)}');
-                      },
-                      child: const Text('Start again')),
+                      }),
             ),
             if (mine.isNotEmpty) ...[
-              const Heading('History'),
+              const SectionHeader('History'),
               Rows([
                 for (final e in mine.take(60))
                   fact(niceDate(e.date), e.saved ? '${store.fmt(e.amount)} saved' : store.fmt(e.amount)),
-              ], indent: 16),
+              ]),
             ],
           ]),
         );

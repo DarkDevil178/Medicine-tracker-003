@@ -56,13 +56,13 @@ class _ShareScreenState extends State<ShareScreen> {
       appBar: AppBar(title: const Text('Share your total')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           child: RepaintBoundary(
             key: _key,
             child: AspectRatio(
               aspectRatio: 4 / 5,
               child: Container(
-                color: p.dark ? p.surface : p.page,
+                color: p.surface,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
@@ -73,9 +73,10 @@ class _ShareScreenState extends State<ShareScreen> {
                       Text(y == 1 ? 'In 1 year that is' : 'In $y years that is',
                           style: TextStyle(fontSize: 15, color: p.mute)),
                       BigFigure(store.big(pr.total[y]), size: 50),
-                      if (goal != null)
-                        Text('Enough for a $goal',
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      if (goal != null) ...[
+                        const SizedBox(height: 6),
+                        Tag('Enough for a $goal', color: p.accent),
+                      ],
                       if (_names) ...[
                         const SizedBox(height: 14),
                         Wrap(spacing: 14, runSpacing: 6, children: [
@@ -117,10 +118,8 @@ class _ShareScreenState extends State<ShareScreen> {
           onChanged: (v) => setState(() => _names = v),
         ),
         const SizedBox(height: 8),
-        FilledButton.icon(
-            onPressed: _busy ? null : _share,
-            icon: const Icon(Icons.ios_share_rounded),
-            label: const Text('Share picture')),
+        GradientButton(
+            onPressed: _busy ? null : _share, icon: Icons.ios_share_rounded, label: 'Share picture'),
       ]),
     );
   }

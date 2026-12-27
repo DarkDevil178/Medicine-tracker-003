@@ -132,9 +132,22 @@ class _EditScreenState extends State<EditScreen> {
     }
   }
 
+  InputDecoration _bare(String hint, String? error) => InputDecoration(
+        hintText: hint,
+        errorText: error,
+        filled: false,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+      );
+
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 26, bottom: 10),
-        child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+        child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
       );
 
   @override
@@ -161,39 +174,65 @@ class _EditScreenState extends State<EditScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(old == null ? 'Add subscription' : 'Edit ${old!.name}')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        TextField(
-          controller: _name,
-          textCapitalization: TextCapitalization.words,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          decoration: InputDecoration(
-              labelText: 'Name',
-              errorText: _tried && _name.text.trim().isEmpty ? 'Enter a name' : null),
-          onChanged: (_) => setState(() {}),
+        GlassCard(
+          padding: const EdgeInsets.all(18),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Mono(
+                Sub(id: '', name: _name.text.trim().isEmpty ? '+' : _name.text, amount: 0, nextDue: _due, color: _color),
+                size: 60),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                TextField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.2),
+                  decoration: _bare('Name of the subscription',
+                      _tried && _name.text.trim().isEmpty ? 'Enter a name' : null),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _amount,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1),
+                  decoration: _bare('0', _tried && _value == null ? 'Enter an amount above 0' : null)
+                      .copyWith(
+                          prefixIcon: Text('${store.symbol} ',
+                              style: TextStyle(
+                                  fontSize: 30, fontWeight: FontWeight.w700, color: p.mute)),
+                          prefixIconConstraints: const BoxConstraints()),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ]),
+            ),
+          ]),
         ),
         if (old == null && _name.text.isEmpty) ...[
-          const SizedBox(height: 12),
-          Pick<(String, String)>(
-            options: [for (final c in _common) (c, c.$1)],
-            selected: (_) => false,
-            onTap: (c) => setState(() {
-              _name.text = c.$1;
-              _category = c.$2;
-            }),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 46,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              children: [
+                for (final c in _common)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Pick<(String, String)>(
+                      options: [(c, c.$1)],
+                      selected: (_) => false,
+                      onTap: (c) => setState(() {
+                        _name.text = c.$1;
+                        _category = c.$2;
+                      }),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
-        const SizedBox(height: 16),
-        TextField(
-          controller: _amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
-          decoration: InputDecoration(
-            labelText: 'Amount each time',
-            prefixText: '${store.symbol} ',
-            errorText: _tried && _value == null ? 'Enter an amount above 0' : null,
-          ),
-          onChanged: (_) => setState(() {}),
-        ),
         _label('How often'),
         Pick<(Cycle, int)?>(
           options: presets,
@@ -239,20 +278,24 @@ class _EditScreenState extends State<EditScreen> {
         Material(
           color: p.surface,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
               side: BorderSide(color: _tried && !_dateSet ? Theme.of(context).colorScheme.error : p.line)),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
             ListTile(
               onTap: _pickDate,
+              leading: IconBubble(icon: Icons.event_rounded, size: 42),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               title: Text(_trial ? 'Trial ends, first charge' : 'Next deduction',
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               trailing: Text(_dateSet ? niceDate(_due) : 'Pick a date',
                   style: TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700, color: _dateSet ? p.ink : p.mute)),
             ),
-            const Divider(indent: 16),
+            Divider(height: 1, indent: 18, color: p.line),
             SwitchListTile(
+              secondary: IconBubble(icon: Icons.hourglass_bottom_rounded, size: 42, color: p.warn),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               title: const Text('Free trial right now', style: TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text('Louder reminder before the first charge',
                   style: TextStyle(color: p.mute, fontSize: 13.5)),
@@ -334,12 +377,17 @@ class _EditScreenState extends State<EditScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('In 20 years', style: TextStyle(fontSize: 13, color: p.mute)),
-                      BigFigure(future == null ? '${store.symbol}0' : store.big(future), size: 22),
+                      Text('In 20 years',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.mute)),
+                      BigFigure(future == null ? '${store.symbol}0' : store.big(future), size: 24),
                     ]),
               ),
               const SizedBox(width: 16),
-              FilledButton(onPressed: _save, child: Text(old == null ? 'Add' : 'Save')),
+              GradientButton(
+                  expand: false,
+                  icon: Icons.check_rounded,
+                  label: old == null ? 'Add' : 'Save',
+                  onPressed: _save),
             ]),
           ),
         ),

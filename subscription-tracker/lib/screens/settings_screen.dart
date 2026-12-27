@@ -81,8 +81,10 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Widget build(BuildContext context) => Live((context) {
         final p = Pal.of(context);
         final time = TimeOfDay(hour: store.remindAt ~/ 60, minute: store.remindAt % 60);
-        Widget tile(String title, {String? sub, Widget? trailing, VoidCallback? onTap}) => ListTile(
+        Widget tile(IconData icon, String title, {String? sub, Color? color, Widget? trailing, VoidCallback? onTap}) => ListTile(
               onTap: onTap,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: IconBubble(icon: icon, size: 42, color: color),
               title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: sub == null ? null : Text(sub, style: TextStyle(color: p.mute, fontSize: 13.5)),
               trailing: trailing,
@@ -91,9 +93,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         return Scaffold(
           appBar: AppBar(title: const Text('Settings')),
           body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
-            const Heading('Reminders'),
+            const SectionHeader('Reminders'),
             Rows([
-              tile('Reminder time',
+              tile(Icons.alarm_rounded, 'Reminder time',
                   sub: 'May arrive a few minutes late to save battery',
                   trailing: Text(time.format(context),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), onTap: () async {
@@ -104,23 +106,25 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 }
               }),
               if (!_notif)
-                tile('Notifications are off',
+                tile(Icons.notifications_off_outlined, 'Notifications are off',
                     sub: 'Turn them on to get reminders',
                     trailing: Icon(Icons.warning_amber_rounded, color: p.warn),
                     onTap: Native.openNotificationSettings),
-            ], indent: 16),
-            const Heading('Home screen widgets'),
+            ]),
+            const SectionHeader('Home screen widgets'),
             Rows([
-              tile('Add Next payments',
+              tile(Icons.view_list_rounded, 'Add Next payments',
                   sub: 'What is due soon and what is left this month',
-                  trailing: const Icon(Icons.add),
+                  trailing: const Icon(Icons.add_rounded),
                   onTap: () => _widget('next')),
-              tile('Add 20-year total',
+              tile(Icons.stacked_line_chart_rounded, 'Add 20-year total',
                   sub: 'Your stacked graph, always in view',
-                  trailing: const Icon(Icons.add),
+                  trailing: const Icon(Icons.add_rounded),
                   onTap: () => _widget('future')),
-            ], indent: 16),
-            const Heading('Look'),
+            ]),
+            const SectionHeader('Theme'),
+            pad(const _Themes()),
+            const SizedBox(height: 14),
             pad(Pick<ThemeMode>(
               options: const [
                 (ThemeMode.system, 'Same as phone'),
@@ -133,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 store.changed();
               },
             )),
-            const Heading('Currency'),
+            const SectionHeader('Currency'),
             pad(Pick<String>(
               options: const [('₹', '₹ Rupee'), (r'$', r'$ Dollar'), ('€', '€ Euro'), ('£', '£ Pound')],
               selected: (s) => s == store.symbol,
@@ -142,22 +146,82 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             const SizedBox(height: 8),
             pad(Text('Changes the symbol only. Amounts are not converted.',
                 style: TextStyle(fontSize: 13.5, color: p.mute))),
-            const Heading('Your data'),
+            const SectionHeader('Your data'),
             Rows([
-              tile('Back up', sub: 'Save a file to Drive, WhatsApp or anywhere', onTap: _backup),
-              tile('Restore from a backup', onTap: _restore),
+              tile(Icons.ios_share_rounded, 'Back up', sub: 'Save a file to Drive, WhatsApp or anywhere', onTap: _backup),
+              tile(Icons.restore_rounded, 'Restore from a backup', onTap: _restore),
               if (store.subs.isNotEmpty)
-                tile('Erase everything', onTap: () async {
+                tile(Icons.delete_outline_rounded, 'Erase everything', onTap: () async {
                   if (await confirm(context, 'Erase everything?',
                       'All subscriptions and history are removed from this phone. This cannot be undone.', 'Erase')) {
                     store.eraseAll();
                   }
                 }),
-            ], indent: 16),
+            ]),
             const SizedBox(height: 12),
             pad(Text('Works offline. No account, and nothing leaves this phone unless you share it.',
                 style: TextStyle(fontSize: 13.5, height: 1.4, color: p.mute))),
           ]),
         );
       });
+}
+
+/// The six themes, each shown in its own colours.
+class _Themes extends StatelessWidget {
+  const _Themes();
+  @override
+  Widget build(BuildContext context) {
+    final now = Pal.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      final w = (box.maxWidth - 20) / 3;
+      return Wrap(spacing: 10, runSpacing: 10, children: [
+        for (final t in appThemes)
+          Builder(builder: (context) {
+            final c = now.dark ? t.dark : t.light;
+            final on = t.id == store.look;
+            return Semantics(
+              button: true,
+              selected: on,
+              label: '${t.name} theme',
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () {
+                  store.look = t.id;
+                  store.changed();
+                },
+                child: Container(
+                  width: w,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: on ? c.accent : now.line, width: on ? 2 : 1),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+                          child: on ? Icon(Icons.check_rounded, size: 17, color: c.onAccent) : null),
+                      const SizedBox(width: 6),
+                      Expanded(
+                          child: Container(
+                              height: 8,
+                              decoration: BoxDecoration(
+                                  color: c.accentSoft, borderRadius: BorderRadius.circular(9)))),
+                    ]),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      child: Text(t.name,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
+                    ),
+                  ]),
+                ),
+              ),
+            );
+          }),
+      ]);
+    });
+  }
 }

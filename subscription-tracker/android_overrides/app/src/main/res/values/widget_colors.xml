@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="w_surface">#FFFFFF</color>
-    <color name="w_ink">#161D33</color>
-    <color name="w_mute">#5A637C</color>
+    <color name="w_ink">#121316</color>
+    <color name="w_mute">#5F626B</color>
     <color name="s0">#257DE0</color>
     <color name="s1">#F47230</color>
     <color name="s2">#00B894</color>

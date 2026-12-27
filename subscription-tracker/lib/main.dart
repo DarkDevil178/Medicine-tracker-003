@@ -23,8 +23,8 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) => Live((_) => MaterialApp(
         title: 'Subscription Tracker',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Pal.light),
-        darkTheme: buildTheme(Pal.night),
+        theme: buildTheme(themeById(store.look).light),
+        darkTheme: buildTheme(themeById(store.look).dark),
         themeMode: store.theme,
         home: const Shell(),
       ));
@@ -75,28 +75,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       floatingActionButton: _tab == 0 || _tab == 3
           ? Live((context) => _tab == 0 && store.subs.isEmpty
               ? const SizedBox.shrink() // the empty screen has its own button
-              : FloatingActionButton.extended(
+              : FloatingActionButton(
                   onPressed: () => Navigator.push(
                       context, MaterialPageRoute<void>(builder: (_) => const EditScreen())),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add')))
+                  tooltip: 'Add subscription',
+                  child: const Icon(Icons.add_rounded, size: 28)))
           : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-          NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Calendar'),
-          NavigationDestination(
-              icon: Icon(Icons.stacked_line_chart_rounded), label: '20 years'),
-          NavigationDestination(
-              icon: Icon(Icons.view_agenda_outlined),
-              selectedIcon: Icon(Icons.view_agenda),
-              label: 'All'),
+      bottomNavigationBar: GlassNavBar(
+        index: _tab,
+        onChanged: (i) => setState(() => _tab = i),
+        items: const [
+          (Icons.home_outlined, Icons.home_rounded, 'Home'),
+          (Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Calendar'),
+          (Icons.stacked_line_chart_rounded, Icons.stacked_line_chart_rounded, '20 years'),
+          (Icons.credit_card_outlined, Icons.credit_card_rounded, 'Subscriptions'),
         ],
       ),
     );

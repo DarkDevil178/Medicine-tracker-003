@@ -5,6 +5,7 @@ import '../store.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'detail_screen.dart';
+import 'home_screen.dart' show Dots;
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -42,7 +43,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
         Widget cell(int i) {
           final n = i - lead + 1;
-          if (n < 1 || n > days) return const SizedBox(height: 54);
+          if (n < 1 || n > days) return const SizedBox(height: 58);
           final d = day(_month.year, _month.month, n);
           final subs = byDay[n] ?? const <Sub>[];
           final on = d == _picked, now = d == today;
@@ -53,36 +54,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 '${subs.isEmpty ? 'nothing due' : subs.map((s) => s.name).join(', ')}',
             excludeSemantics: true,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               onTap: () => setState(() => _picked = on ? null : d),
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
                 height: 54,
-                margin: const EdgeInsets.all(1),
+                margin: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
-                  color: on ? p.ink : null,
-                  borderRadius: BorderRadius.circular(12),
-                  border: now && !on ? Border.all(color: p.ink, width: 1.5) : null,
+                  color: on ? p.accent : p.accent.withValues(alpha: 0),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                      color: now && !on ? p.accent.withValues(alpha: 0.7) : Colors.transparent,
+                      width: 1.5),
                 ),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('$n',
                       textScaler: TextScaler.noScaling,
                       style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: subs.isEmpty ? FontWeight.w500 : FontWeight.w800,
-                          color: on ? p.page : (subs.isEmpty ? p.mute : p.ink))),
+                          fontSize: 15.5,
+                          fontWeight: subs.isEmpty && !on ? FontWeight.w500 : FontWeight.w800,
+                          color: on ? p.a.onAccent : (subs.isEmpty ? p.mute : p.ink))),
                   const SizedBox(height: 5),
-                  SizedBox(
-                    height: 8,
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      for (final s in subs.take(3))
-                        Container(
-                            width: 8,
-                            height: 8,
-                            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                            decoration: BoxDecoration(
-                                color: p.sub(s.color), borderRadius: BorderRadius.circular(2.5))),
-                    ]),
-                  ),
+                  SizedBox(height: 6, child: Dots(subs, plain: on ? p.a.onAccent : null)),
                 ]),
               ),
             ),
@@ -92,26 +85,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
         return SafeArea(
           bottom: false,
           child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+            PageTitle('Calendar', actions: [
+              if (_month != day(today.year, today.month, 1))
+                TextButton(
+                    onPressed: () => setState(() {
+                          _month = day(today.year, today.month, 1);
+                          _picked = null;
+                        }),
+                    child: const Text('Today')),
+            ]),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
-              child: Row(children: [
-                Expanded(
-                  child: Text('${monthNames[_month.month - 1]} ${_month.year}',
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                ),
-                IconButton(
-                    tooltip: 'Previous month',
-                    onPressed: () => _go(-1),
-                    icon: const Icon(Icons.chevron_left_rounded)),
-                IconButton(
-                    tooltip: 'Next month',
-                    onPressed: () => _go(1),
-                    icon: const Icon(Icons.chevron_right_rounded)),
-              ]),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: GlassCard(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
               child: Column(children: [
+                Row(children: [
+                  IconButton(
+                      tooltip: 'Previous month',
+                      onPressed: () => _go(-1),
+                      icon: const Icon(Icons.chevron_left_rounded)),
+                  Expanded(
+                    child: Text('${monthNames[_month.month - 1]} ${_month.year}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  ),
+                  IconButton(
+                      tooltip: 'Next month',
+                      onPressed: () => _go(1),
+                      icon: const Icon(Icons.chevron_right_rounded)),
+                ]),
+                const SizedBox(height: 6),
                 Row(children: [
                   for (final w in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
                     Expanded(
@@ -124,29 +127,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 for (var w = 0; w < weeks; w++)
                   Row(children: [for (var i = 0; i < 7; i++) Expanded(child: cell(w * 7 + i))]),
               ]),
+              ),
             ),
-            Heading(_picked == null ? 'Whole month' : niceDate(_picked!),
+            SectionHeader(_picked == null ? 'Whole month' : niceDate(_picked!),
                 trailing: Text(store.fmt(sum),
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.4))),
             if (shown.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(_picked == null ? 'Nothing is deducted this month.' : 'Nothing is deducted on this day.',
-                    style: TextStyle(fontSize: 15, color: p.mute)),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: GlassCard(
+                  child: Row(children: [
+                    IconBubble(icon: Icons.savings_outlined, color: p.good),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                          _picked == null
+                              ? 'Nothing is deducted this month.'
+                              : 'Nothing is deducted on this day.',
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                  ]),
+                ),
               )
             else
-              Rows([
-                for (final (s, d, a, done) in shown)
-                  SubRow(s,
-                      detail: done
-                          ? 'Deducted ${niceDate(d)}'
-                          : s.trial && d == s.nextDue
-                              ? '${niceDate(d)}, free trial ends'
-                              : whenText(d),
-                      amount: store.fmt(a),
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute<void>(builder: (_) => DetailScreen(id: s.id)))),
-              ]),
+              for (final (s, d, a, done) in shown)
+                SubCard(s,
+                    detail: done ? 'Deducted ${niceDate(d)}' : whenText(d),
+                    tag: !done && s.trial && d == s.nextDue
+                        ? Tag('Free trial ends', color: p.warn)
+                        : null,
+                    amount: store.fmt(a),
+                    onTap: () => Navigator.push(context,
+                        MaterialPageRoute<void>(builder: (_) => DetailScreen(id: s.id)))),
           ]),
         );
       });

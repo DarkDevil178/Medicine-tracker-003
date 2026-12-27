@@ -66,6 +66,7 @@ class Store extends ChangeNotifier {
   List<Goal> goals = defaultGoals('₹');
   String symbol = '₹';
   ThemeMode theme = ThemeMode.system;
+  String look = 'neon';
   int remindAt = 9 * 60;
   bool riseOn = false;
   double rise = 8;
@@ -103,6 +104,7 @@ class Store extends ChangeNotifier {
     final newTheme = ThemeMode.values.byName(set['theme'] as String? ?? 'system');
     symbol = set['symbol'] as String? ?? '₹';
     theme = newTheme;
+    look = set['look'] as String? ?? 'neon';
     remindAt = set['remindAt'] as int? ?? 540;
     riseOn = set['riseOn'] as bool? ?? false;
     rise = (set['rise'] as num? ?? 8).toDouble();
@@ -120,7 +122,7 @@ class Store extends ChangeNotifier {
         'log': log,
         'goals': goals,
         'settings': {
-          'symbol': symbol, 'theme': theme.name, 'remindAt': remindAt, //
+          'symbol': symbol, 'theme': theme.name, 'look': look, 'remindAt': remindAt, //
           'riseOn': riseOn, 'rise': rise, 'investOn': investOn, 'invest': invest,
         },
       });

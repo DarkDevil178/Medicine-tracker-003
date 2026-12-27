@@ -33,7 +33,7 @@ class StrataPainter extends CustomPainter {
     this.invested,
     this.goal,
     this.axes = true,
-    this.inset = 20,
+    this.inset = 16,
   });
 
   static const axisHeight = 26.0;
@@ -75,9 +75,9 @@ class StrataPainter extends CustomPainter {
     // Layers, with a thin gap between them in the page colour.
     var base = List<double>.filled(n + 1, 0);
     final gap = Paint()
-      ..color = p.page
+      ..color = p.surface
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 2;
     for (final l in layers) {
       final top = [for (var i = 0; i <= n; i++) base[i] + l.cum[i]];
       if (l.cum.last > 0.01) {
@@ -108,7 +108,7 @@ class StrataPainter extends CustomPainter {
     final cur = cursor;
     if (cur != null) {
       canvas.drawRect(Rect.fromLTRB(x(cur), 0, size.width, h),
-          Paint()..color = p.page.withValues(alpha: 0.62));
+          Paint()..color = p.surface.withValues(alpha: 0.66));
     }
     if (ghost != null && (ghost!.last - base.last).abs() > 1) dashed(linePath(ghost!), p.mute);
     if (invested != null) {
@@ -122,10 +122,10 @@ class StrataPainter extends CustomPainter {
     }
 
     void chip(TextPainter t, Offset at) {
-      final r = Rect.fromLTWH(at.dx, at.dy, t.width + 14, t.height + 8);
+      final r = Rect.fromLTWH(at.dx, at.dy, t.width + 20, t.height + 8);
       canvas.drawRRect(
-          RRect.fromRectAndRadius(r, const Radius.circular(7)), Paint()..color = p.surface);
-      t.paint(canvas, at + const Offset(7, 4));
+          RRect.fromRectAndRadius(r, const Radius.circular(99)), Paint()..color = p.ink);
+      t.paint(canvas, at + const Offset(10, 4));
     }
 
     if (axes) {
@@ -147,7 +147,7 @@ class StrataPainter extends CustomPainter {
     if (goal != null && goal!.$2 <= max) {
       final gy = y(goal!.$2);
       dashed(Path()..moveTo(0, gy)..lineTo(size.width, gy), p.ink);
-      final t = _text(goal!.$1, 12, p.ink, FontWeight.w700);
+      final t = _text(goal!.$1, 12, p.surface, FontWeight.w700);
       chip(t, Offset(inset + 40, math.max(0, gy - t.height - 14)));
     }
     if (cur != null) {
@@ -157,8 +157,8 @@ class StrataPainter extends CustomPainter {
             ..color = p.ink
             ..strokeWidth = 2);
       final c = Offset(cx, y(lerpAt(base, cur)));
-      canvas.drawCircle(c, 8, Paint()..color = p.page);
-      canvas.drawCircle(c, 6, Paint()..color = p.ink);
+      canvas.drawCircle(c, 9, Paint()..color = p.surface);
+      canvas.drawCircle(c, 6.5, Paint()..color = p.ink);
     }
   }
 

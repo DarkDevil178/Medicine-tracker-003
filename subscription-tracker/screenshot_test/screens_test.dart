@@ -42,11 +42,13 @@ void main() {
       await tester.pumpWidget(MaterialApp(
           key: UniqueKey(),
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(dark ? Pal.night : Pal.light),
+          theme: buildTheme(dark ? themeById(store.look).dark : themeById(store.look).light),
           home: home));
       await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 2));
       if (act != null) await act();
-      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(seconds: 2));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
@@ -85,13 +87,23 @@ void main() {
     store.investOn = false;
     store.riseOn = false;
     store.changed();
-    await shoot('09_calendar', const Shell(tab: 1));
-    await shoot('10_all', const Shell(tab: 3));
-    await shoot('11_add', const EditScreen());
+    await shoot('09_calendar', const Shell(tab: 1), dark: true);
+    await shoot('10_all', const Shell(tab: 3), dark: true);
+    await shoot('11_add', const EditScreen(), dark: true);
     await shoot('12_edit_dark', EditScreen(sub: store.subs[3]), dark: true);
-    await shoot('13_detail', DetailScreen(id: store.subs.first.id));
+    await shoot('13_detail', DetailScreen(id: store.subs.first.id), dark: true);
     await shoot('14_settings', const SettingsScreen(), dark: true);
     await shoot('15_share', ShareScreen(projection: store.projection(), year: 20), dark: true);
+
+    await shoot('17_home_day', const Shell(), dark: true, act: () => tester.tap(find.text('16').first));
+    await shoot('18_home_lower', const Shell(), dark: true, act: () => scroll(620));
+    store.setStatus(store.subs[2], SubStatus.paused);
+    await shoot('19_paused', DetailScreen(id: store.subs[2].id), dark: true);
+    store.look = 'midnight';
+    await shoot('21_home_cobalt', const Shell(), dark: true);
+    store.look = 'night';
+    await shoot('22_home_forest', const Shell());
+    store.look = 'neon';
 
     // Small phone, large text: must not overflow.
     tester.view.physicalSize = const Size(720, 1280);
