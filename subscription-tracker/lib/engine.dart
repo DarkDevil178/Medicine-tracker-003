@@ -138,6 +138,10 @@ class Sub {
     return 'every $every ${const ['days', 'weeks', 'months', 'years'][cycle.index]}';
   }
 
+  String get rhythm => every == 1
+      ? const ['daily', 'weekly', 'monthly', 'yearly'][cycle.index]
+      : cycleText;
+
   Map<String, dynamic> toJson() => {
         'id': id, 'name': name, 'amount': amount, 'cycle': cycle.name, //
         'every': every, 'nextDue': iso(nextDue), 'anchorDay': anchorDay,

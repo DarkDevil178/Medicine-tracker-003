@@ -230,38 +230,33 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(l.sub.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(l.sub.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Stack(children: [
+                      Container(
+                          height: 6,
+                          decoration:
+                              BoxDecoration(color: p.line, borderRadius: BorderRadius.circular(3))),
+                      FractionallySizedBox(
+                        widthFactor: share.clamp(0.01, 1).toDouble(),
+                        child: Container(
+                            height: 6,
+                            decoration: BoxDecoration(
+                                color: p.sub(l.sub.color), borderRadius: BorderRadius.circular(3))),
                       ),
-                      const SizedBox(width: 8),
-                      Text(store.big(l.cum[y]),
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: figures)),
                     ]),
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 6),
                     Row(children: [
                       Expanded(
-                        child: Stack(children: [
-                          Container(height: 6, decoration: BoxDecoration(color: p.line, borderRadius: BorderRadius.circular(3))),
-                          FractionallySizedBox(
-                            widthFactor: share.clamp(0.01, 1).toDouble(),
-                            child: Container(
-                                height: 6,
-                                decoration: BoxDecoration(
-                                    color: p.sub(l.sub.color), borderRadius: BorderRadius.circular(3))),
-                          ),
-                        ]),
+                        child: Text(store.big(l.cum[y]),
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: figures)),
                       ),
-                      SizedBox(
-                        width: 44,
-                        child: Text(share < 0.01 ? '<1%' : '${(share * 100).round()}%',
-                            textAlign: TextAlign.end,
-                            style: TextStyle(fontSize: 13, color: p.mute, fontFeatures: figures)),
-                      ),
+                      Text(share < 0.01 ? 'under 1%' : '${(share * 100).round()}% of the total',
+                          style: TextStyle(fontSize: 13, color: p.mute, fontFeatures: figures)),
                     ]),
                   ]),
                 ),
@@ -293,7 +288,7 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
                 Text(store.big(g.price), style: TextStyle(fontSize: 13.5, color: p.mute)),
               ]),
             ),
-            Text(t == null ? 'Over 20 years' : 'In ${spanText(t)}',
+            Text(t == null ? 'Not in 20 years' : 'In ${spanText(t)}',
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: t == null ? FontWeight.w500 : FontWeight.w700,

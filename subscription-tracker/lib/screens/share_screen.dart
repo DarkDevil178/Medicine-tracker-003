@@ -67,7 +67,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('My subscriptions cost ${store.big(store.perMonth)} a month.',
+                      Text('My subscriptions cost ${store.big(pr.layers.fold<double>(0, (t, l) => t + l.sub.perMonth))} a month.',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 10),
                       Text(y == 1 ? 'In 1 year that is' : 'In $y years that is',

@@ -70,6 +70,14 @@ void main() {
       await scroll(560);
       await scroll(700);
     });
+    await shoot('16_goal_line', const Shell(tab: 2), dark: true, act: () async {
+      await scroll(560);
+      await scroll(560);
+      await tester.tap(find.text('Motorbike'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await scroll(-3000);
+      await tester.tapAt(const Offset(250, 250));
+    });
     store.investOn = true;
     store.riseOn = true;
     store.changed();

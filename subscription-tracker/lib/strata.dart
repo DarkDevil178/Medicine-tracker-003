@@ -151,11 +151,12 @@ class StrataPainter extends CustomPainter {
       chip(t, Offset(inset + 40, math.max(0, gy - t.height - 14)));
     }
     if (cur != null) {
-      canvas.drawLine(Offset(x(cur), 0), Offset(x(cur), h),
+      final cx = x(cur).clamp(9, size.width - 9).toDouble();
+      canvas.drawLine(Offset(cx, 0), Offset(cx, h),
           Paint()
             ..color = p.ink
             ..strokeWidth = 2);
-      final c = Offset(x(cur), y(lerpAt(base, cur)));
+      final c = Offset(cx, y(lerpAt(base, cur)));
       canvas.drawCircle(c, 8, Paint()..color = p.page);
       canvas.drawCircle(c, 6, Paint()..color = p.ink);
     }

@@ -82,7 +82,7 @@ class DetailScreen extends StatelessWidget {
                 fact(s.status == SubStatus.paused ? 'Paused since' : 'Cancelled on',
                     niceDate(s.statusSince ?? today)),
               fact(s.active ? 'In 20 years' : 'Would cost in 20 years', store.big(future)),
-              if (sum(false) > 0) fact('Paid so far in this app', store.fmt(sum(false))),
+              if (sum(false) > 0) fact('Paid since you added it', store.fmt(sum(false))),
               if (!s.active || sum(true) > 0) fact('Saved by stopping', store.fmt(sum(true))),
               if (s.payWith.isNotEmpty) fact('Paid with', s.payWith),
               fact('Category', s.category),

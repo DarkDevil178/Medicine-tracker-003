@@ -73,11 +73,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     return Scaffold(
       body: body,
       floatingActionButton: _tab == 0 || _tab == 3
-          ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                  context, MaterialPageRoute<void>(builder: (_) => const EditScreen())),
-              icon: const Icon(Icons.add),
-              label: const Text('Add'))
+          ? Live((context) => _tab == 0 && store.subs.isEmpty
+              ? const SizedBox.shrink() // the empty screen has its own button
+              : FloatingActionButton.extended(
+                  onPressed: () => Navigator.push(
+                      context, MaterialPageRoute<void>(builder: (_) => const EditScreen())),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add')))
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,

@@ -54,7 +54,7 @@ class SubsScreen extends StatelessWidget {
                   SubRow(s,
                       detail: s.trial
                           ? 'Free trial, first charge ${niceDate(s.nextDue)}'
-                          : 'Next ${niceDate(s.nextDue)}, ${s.cycleText}',
+                          : 'Next ${niceDate(s.nextDue)}, ${s.rhythm}',
                       amount: store.fmt(s.amount),
                       onTap: () => open(s)),
               ]),
