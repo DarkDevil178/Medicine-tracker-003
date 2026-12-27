@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'engine.dart';
-import 'graph.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'ui.dart';
@@ -45,13 +44,39 @@ class _ForecastState extends State<Forecast> {
             ? 'Left to pay in $month'
             : 'To pay in $month';
     final count = shown.length == 1 ? '1 payment' : '${shown.length} payments';
-    final note = i == 0 && paidSum > 0
-        ? '${store.fmt(paidSum)} of ${store.fmt(paidSum + sums[0])} already deducted'
-        : i == null && sums[0] > 0
-            ? '$count, ${store.fmt(sums[0])} of it this month'
-            : shown.isEmpty
-                ? 'Nothing to pay'
-                : count;
+    final who = [
+      for (final n in {for (final e in shown) e.$1.name}) n,
+    ];
+    final note = shown.isEmpty
+        ? (i == 0 && paidSum > 0 ? '${store.fmt(paidSum)} already deducted' : 'Nothing to pay')
+        : i == null
+            ? (sums[0] > 0 ? '$count, ${store.fmt(sums[0])} of it this month' : count)
+            : who.length <= 2
+                ? who.join(' and ')
+                : '${who[0]}, ${who[1]} and ${who.length - 2} more';
+
+    // One block per subscription in each month, biggest at the bottom.
+    final blocks = [for (var m = 0; m < _months; m++) <_Block>[]];
+    void add(int m, Sub? s, double amount, bool done) {
+      final at = blocks[m].indexWhere((b) => b.sub?.id == s?.id && b.done == done);
+      if (at < 0) {
+        blocks[m].add(_Block(s, amount, done));
+      } else {
+        blocks[m][at] = _Block(s, blocks[m][at].amount + amount, done);
+      }
+    }
+
+    for (final e in paid) {
+      add(0, store.byId(e.subId), e.amount, true);
+    }
+    for (final (s, d) in due) {
+      add(slot(d), s, s.amount, false);
+    }
+    var tallest = 0.0;
+    for (final b in blocks) {
+      b.sort((x, y) => x.done != y.done ? (x.done ? -1 : 1) : y.amount.compareTo(x.amount));
+      tallest = math.max(tallest, b.fold(0, (a, x) => a + x.amount));
+    }
     final soft = Pal.white.withValues(alpha: 0.88);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -67,43 +92,19 @@ class _ForecastState extends State<Forecast> {
       Padding(
         padding: const EdgeInsets.only(right: 8),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+          padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
           decoration: BoxDecoration(
-            color: const Color(0xFF06161D).withValues(alpha: 0.46),
+            color: const Color(0xFF06161D).withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(rCard),
-            border: Border.all(color: Pal.white.withValues(alpha: 0.12)),
+            border: Border.all(color: Pal.white.withValues(alpha: 0.1)),
           ),
-          child: Column(children: [
-            ExcludeSemantics(
-              child: AnimatedSwitcher(
-                duration: Duration(milliseconds: still(context) ? 0 : 260),
-                child: SizedBox(
-                  key: ValueKey(i),
-                  height: 88,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: i == null
-                        ? _FourMonths(
-                            [
-                              for (final e in paid)
-                                (0, e.date.day, e.amount, store.byId(e.subId)?.color ?? -1, true),
-                              for (final (s, d) in due) (slot(d), d.day, s.amount, s.color, false),
-                            ],
-                            [for (var m = 0; m < _months; m++) daysInMonth(starts[m].year, starts[m].month)],
-                            t.day,
-                          )
-                        : MonthLine([
-                            if (i == 0)
-                              for (final e in paid)
-                                (e.date.day, e.amount, store.byId(e.subId)?.color ?? -1, true),
-                            for (final (s, d) in shown) (d.day, s.amount, s.color, false),
-                          ], daysInMonth(starts[i].year, starts[i].month), i == 0 ? t.day : 0),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Row(children: [
+          child: TweenAnimationBuilder<double>(
+            // The bars grow once, when Home opens.
+            tween: Tween(begin: still(context) ? 1 : 0, end: 1),
+            duration: Duration(milliseconds: still(context) ? 0 : 800),
+            curve: Curves.easeOutCubic,
+            builder: (context, grow, _) =>
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               for (var m = 0; m < _months; m++)
                 Expanded(
                   child: Press(
@@ -113,93 +114,121 @@ class _ForecastState extends State<Forecast> {
                       HapticFeedback.selectionClick();
                       setState(() => _pick = i == m ? null : m);
                     },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      constraints: const BoxConstraints(minHeight: 56),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                      decoration: BoxDecoration(
-                          color: i == m ? Pal.white : Pal.white.withValues(alpha: 0),
-                          borderRadius: BorderRadius.circular(18)),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(monthShort(starts[m].month),
-                            style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w500,
-                                color: i == m ? Pal.ink0 : soft)),
-                        const SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(store.fmt(sums[m]),
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.4,
-                                  fontFeatures: figures,
-                                  color: i == m ? Pal.ink0 : Pal.white)),
-                        ),
-                      ]),
+                    child: AnimatedOpacity(
+                      opacity: i == null || i == m ? 1 : 0.4,
+                      duration: const Duration(milliseconds: 200),
+                      child: _bar(starts[m], sums[m], blocks[m], tallest, grow, i == m),
                     ),
                   ),
                 ),
             ]),
-          ]),
+          ),
         ),
       ),
     ]);
   }
+
+  Widget _bar(DateTime month, double sum, List<_Block> blocks, double tallest, double grow, bool on) {
+    const full = 128.0;
+    final all = blocks.fold<double>(0, (a, b) => a + b.amount);
+    final h = tallest <= 0 || all <= 0 ? 5.0 : math.max(12.0, full * all / tallest);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(store.fmt(sum),
+              style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.5,
+                  fontFeatures: figures,
+                  color: Pal.white)),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: math.max(5, h * grow),
+          width: double.infinity,
+          child: CustomPaint(painter: _BarPainter(blocks)),
+        ),
+        const SizedBox(height: 10),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          decoration: ShapeDecoration(
+              color: on ? Pal.white : Pal.white.withValues(alpha: 0), shape: const StadiumBorder()),
+          child: Text(monthShort(month.month),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 14.5, fontWeight: FontWeight.w600, color: on ? Pal.ink0 : Pal.white)),
+        ),
+      ]),
+    );
+  }
 }
 
-/// Four months side by side, one bubble per payment, each month sitting above
-/// its own total.
-class _FourMonths extends CustomPainter {
-  final List<(int slot, int day, double amount, int color, bool done)> pays;
-  final List<int> days;
-  final int now;
-  _FourMonths(this.pays, this.days, this.now);
+class _Block {
+  final Sub? sub;
+  final double amount;
+  final bool done;
+  const _Block(this.sub, this.amount, this.done);
+}
+
+/// A month's payments stacked from the bottom, each block sized by its amount.
+/// Blocks already deducted are faded.
+class _BarPainter extends CustomPainter {
+  final List<_Block> blocks;
+  _BarPainter(this.blocks);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width / days.length;
-    const pad = 11.0;
-    final y = size.height - 22;
-    double x(int m, int d) => w * m + pad + (w - pad * 2) * (d - 1) / (days[m] - 1);
-    final today = x(0, now);
-    for (var m = 0; m < days.length; m++) {
-      Paint line(double a) => Paint()
-        ..color = Pal.white.withValues(alpha: a)
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round;
-      if (m == 0) {
-        canvas.drawLine(Offset(x(0, 1), y), Offset(today, y), line(0.16));
-        canvas.drawLine(Offset(today, y), Offset(x(0, days[0]), y), line(0.42));
-      } else {
-        canvas.drawLine(Offset(x(m, 1), y), Offset(x(m, days[m]), y), line(0.42));
-      }
+    final all = Offset.zero & size;
+    if (blocks.isEmpty) {
+      canvas.drawRRect(RRect.fromRectAndRadius(all, const Radius.circular(3)),
+          Paint()..color = Pal.white.withValues(alpha: 0.22));
+      return;
     }
-    canvas.drawLine(Offset(today, 8), Offset(today, y + 8),
-        Paint()
-          ..color = Pal.white
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round);
-    final biggest = pays.fold<double>(0, (a, p) => math.max(a, p.$3));
-    // Neighbours may overlap a little; one that would be mostly hidden sits above.
-    final placed = <(Offset, double)>[];
-    for (final (m, d, amt, c, done) in pays) {
-      final r = 5 + 7 * math.sqrt(biggest <= 0 ? 0 : amt / biggest);
-      var o = Offset(x(m, d), y);
-      for (var tries = 0; tries < 6; tries++) {
-        final hit = placed.where((q) => (q.$1 - o).distance < (q.$2 + r) * 0.62).toList();
-        if (hit.isEmpty || o.dy - r < 8) break;
-        final q = hit.first;
-        final dx = q.$1.dx - o.dx, reach = (q.$2 + r) * 0.95;
-        o = Offset(o.dx, q.$1.dy - math.sqrt(math.max(0, reach * reach - dx * dx)));
+    const gap = 2.5;
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(all, Radius.circular(math.min(14, size.height / 2))));
+    final total = blocks.fold<double>(0, (a, b) => a + b.amount);
+    final room = math.max(0.0, size.height - gap * (blocks.length - 1));
+    var y = size.height;
+    for (final b in blocks) {
+      final h = room * b.amount / total;
+      final r = Rect.fromLTWH(0, y - h, size.width, h);
+      final c = Pal.sub(b.sub?.color);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(r, Radius.circular(math.min(4, h / 2))),
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.lerp(c, Pal.white, 0.18)!.withValues(alpha: b.done ? 0.35 : 1),
+                c.withValues(alpha: b.done ? 0.35 : 1),
+              ],
+            ).createShader(r));
+      final name = b.sub?.name.trim() ?? '';
+      if (h >= 21 && name.isNotEmpty) {
+        final t = TextPainter(
+          text: TextSpan(
+              text: name.characters.first.toUpperCase(),
+              style: TextStyle(
+                  fontFamily: 'Geist',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: b.done ? Pal.white : onSeries(c))),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        t.paint(canvas, r.center - Offset(t.width / 2, t.height / 2));
       }
-      placed.add((o, r));
-      canvas.drawCircle(o, r + 1.5, Paint()..color = const Color(0xFF14282E).withValues(alpha: 0.6));
-      canvas.drawCircle(o, r, Paint()..color = Pal.sub(c).withValues(alpha: done ? 0.4 : 1));
+      y -= h + gap;
     }
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_FourMonths o) => true;
+  bool shouldRepaint(_BarPainter o) => true;
 }
