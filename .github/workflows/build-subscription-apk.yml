@@ -1,0 +1,97 @@
+name: Build Subscription Tracker APK
+
+on:
+  push:
+    branches: [subscription-app]
+    paths:
+      - "subscription-tracker/**"
+      - ".github/workflows/build-subscription-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: subscription-tracker
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Generate Android platform files
+        run: |
+          flutter create --org com.darkdevil178 --project-name subscription_tracker --platforms android .
+          git checkout -- . && rm -f test/widget_test.dart
+
+      - name: Apply Android settings and signing
+        run: python3 tool/patch_android.py
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test test/
+
+      - name: Analyze code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
+
+      - name: Render screenshots
+        continue-on-error: true
+        run: flutter test --update-goldens screenshot_test/
+
+      - name: Publish screenshots to their own branch
+        continue-on-error: true
+        run: |
+          cd screenshot_test/goldens
+          git init -q && git checkout -q -b subscription-screenshots
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "Subscription Tracker screenshots, build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" subscription-screenshots
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }}
+
+      - name: Name the APK
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/SubscriptionTracker-v0.1.${{ github.run_number }}.apk
+
+      - name: Keep APK as build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubscriptionTracker-v0.1.${{ github.run_number }}
+          path: subscription-tracker/dist/*.apk
+
+      - name: Publish release for phone download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: subscription-build-${{ github.run_number }}
+          name: "Subscription Tracker v0.1.${{ github.run_number }}"
+          body: |
+            Download the APK below on your Android phone and tap it to install.
+            Built from commit ${{ github.sha }}.
+          files: subscription-tracker/dist/*.apk
+          target_commitish: ${{ github.sha }}
+          make_latest: false

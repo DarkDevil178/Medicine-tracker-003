@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_desc">Next deductions and what is left this month</string>
+    <string name="widget_future_desc">What your subscriptions add up to in 20 years</string>
+</resources>

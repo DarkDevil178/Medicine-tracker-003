@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_surface">#FFFFFF</color>
+    <color name="w_ink">#161D33</color>
+    <color name="w_mute">#5A637C</color>
+    <color name="s0">#257DE0</color>
+    <color name="s1">#F47230</color>
+    <color name="s2">#00B894</color>
+    <color name="s3">#F2A600</color>
+    <color name="s4">#EE7FAC</color>
+    <color name="s5">#008A17</color>
+    <color name="s6">#6A4CE2</color>
+    <color name="s7">#EC4647</color>
+</resources>

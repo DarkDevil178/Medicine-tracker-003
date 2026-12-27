@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:clipToOutline="true" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="6dp">
+        <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/w_mute" android:maxLines="1" android:ellipsize="end"  android:text="In 20 years" />
+        <TextView android:id="@+id/total" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="24sp" android:textColor="@color/w_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:text="" />
+        <TextView android:id="@+id/goal" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/w_ink" android:maxLines="1" android:ellipsize="end"  android:text="" />
+    </LinearLayout>
+    <ImageView android:id="@+id/graph" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:scaleType="fitXY" android:importantForAccessibility="no" />
+</LinearLayout>
