@@ -171,7 +171,9 @@ class _EditScreenState extends State<EditScreen> {
                   alignment: Alignment.topCenter,
                   // Folds down while the keyboard is up, so the fields stay in view.
                   child: CardFace(_build(v ?? 0, n ?? 1),
-                      amount: store.fmt(v ?? 0), height: (typing ? 118 : 178) * scale),
+                      amount: store.fmt(v ?? 0),
+                      when: _dateSet ? null : 'No date yet',
+                      height: (typing ? 118 : 178) * scale),
                 ),
               ),
               _label('Name', top: 22),
@@ -217,9 +219,12 @@ class _EditScreenState extends State<EditScreen> {
                 style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -1),
                 decoration: InputDecoration(
                   hintText: '0',
-                  prefixText: '${store.symbol} ',
-                  prefixStyle: TextStyle(
-                      fontFamily: 'Geist', fontSize: 28, fontWeight: FontWeight.w500, color: p.mute),
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.only(left: 18, right: 6),
+                    child: Text(store.symbol,
+                        style: TextStyle(fontSize: 28, fontWeight: FontWeight.w500, color: p.mute)),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(),
                   errorText: _tried && v == null ? 'Enter an amount above 0' : null,
                 ),
                 onChanged: (_) => setState(() {}),

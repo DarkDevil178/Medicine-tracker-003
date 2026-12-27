@@ -93,7 +93,6 @@ class HomeScreen extends StatelessWidget {
         );
 
         return SkyPage(
-          skyHeight: 470,
           header: header,
           sheet: empty ? _empty(context) : _content(context, open),
         );
@@ -134,7 +133,7 @@ class HomeScreen extends StatelessWidget {
         Block([
           for (final s in trials)
             PayRow(s,
-                detail: 'Charged ${_soon(s.nextDue)} unless you cancel',
+                detail: s.nextDue == t ? 'Charged today' : 'Cancel before ${niceDate(s.nextDue)}',
                 detailColor: p.warnInk,
                 amount: store.fmt(s.amount),
                 onTap: () => open(s)),
@@ -216,10 +215,5 @@ class HomeScreen extends StatelessWidget {
         ),
       ],
     ];
-  }
-
-  String _soon(DateTime d) {
-    final w = whenText(d);
-    return w == niceDate(d) ? 'on $w' : w.toLowerCase();
   }
 }

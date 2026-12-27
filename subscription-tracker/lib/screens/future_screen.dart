@@ -76,7 +76,6 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
                   style: TextStyle(
                       fontSize: 42, height: 1.06, fontWeight: FontWeight.w600, letterSpacing: -1.9)),
             ),
-            skyHeight: 420,
             sheet: const [
               SizedBox(height: 20),
               EmptyNote(Ph.chartLineUp,
@@ -174,13 +173,12 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
 
         return SkyPage(
           controller: _scroll,
-          skyHeight: store.investOn ? 640 : 560,
           header: header,
           sheet: [
             const Title2('What adds up the most'),
             Block([for (final l in all.layers) _layer(p, l, all.total[_year])]),
             _hint(p, 'Switch one off and watch the graph drop. Your list stays the same.'),
-            Title2('What it could have bought', action: 'Add your own', onAction: () => _editGoal(null)),
+            Title2('What it could buy', action: 'Add your own', onAction: () => _editGoal(null)),
             SizedBox(
               height: MediaQuery.textScalerOf(context).scale(188).clamp(188, 290).toDouble(),
               child: ListView.separated(

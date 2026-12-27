@@ -64,8 +64,9 @@ class Cta extends StatelessWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onTap;
-  final bool wide;
-  const Cta(this.label, {super.key, this.icon, required this.onTap, this.wide = true});
+  final bool wide, onSky;
+  const Cta(this.label,
+      {super.key, this.icon, required this.onTap, this.wide = true, this.onSky = false});
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
@@ -77,7 +78,8 @@ class Cta extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 58),
           width: wide ? double.infinity : null,
           padding: const EdgeInsets.symmetric(horizontal: 26),
-          decoration: ShapeDecoration(color: p.accent, shape: const StadiumBorder()),
+          decoration: ShapeDecoration(
+              color: onSky ? Pal.white : p.accent, shape: const StadiumBorder()),
           child: Row(
               mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -118,7 +120,7 @@ class Ghost extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 54),
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: ShapeDecoration(
-          color: onSky ? Pal.ink0.withValues(alpha: 0.28) : p.raised,
+          color: onSky ? Pal.ink0.withValues(alpha: 0.5) : p.raised,
           shape: StadiumBorder(
               side: onSky ? BorderSide(color: Pal.white.withValues(alpha: 0.2)) : BorderSide.none),
         ),
@@ -393,6 +395,13 @@ class _SkyPageState extends State<SkyPage> {
   final _own = ScrollController();
   final _head = GlobalKey();
   final _covered = ValueNotifier(0.0);
+  double? _headH;
+
+  /// The sky always reaches a little below the header, whatever its height.
+  void _measure(_) {
+    final h = (_head.currentContext?.findRenderObject() as RenderBox?)?.size.height;
+    if (mounted && h != null && (h - (_headH ?? 0)).abs() > 1) setState(() => _headH = h);
+  }
   ScrollController get _c => widget.controller ?? _own;
 
   @override
@@ -419,6 +428,7 @@ class _SkyPageState extends State<SkyPage> {
   Widget build(BuildContext context) {
     final p = Pal.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    WidgetsBinding.instance.addPostFrameCallback(_measure);
     return ValueListenableBuilder<double>(
       valueListenable: _covered,
       builder: (context, v, child) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -431,7 +441,7 @@ class _SkyPageState extends State<SkyPage> {
             top: 0,
             left: 0,
             right: 0,
-            height: widget.skyHeight + top,
+            height: _headH == null ? widget.skyHeight + top : _headH! + rSheet,
             child: RepaintBoundary(child: CustomPaint(painter: SkyPainter(p.mood))),
           ),
           SingleChildScrollView(

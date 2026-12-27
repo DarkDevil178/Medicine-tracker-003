@@ -105,7 +105,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       style: TextStyle(fontSize: 16, color: p.mute)),
                 ),
                 const SizedBox(width: 12),
-                Flexible(child: Figure(store.fmt(sum), size: 32)),
+                Figure(store.fmt(sum), size: 32),
               ]),
             ),
             if (shown.isEmpty)

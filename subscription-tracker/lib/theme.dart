@@ -8,20 +8,23 @@ class Mood {
   final String id, name;
   final Color top, mid, glow;
 
+  /// Sits between [mid] and [glow], so the blend stays rich and never greys.
+  final Color haze;
+
   /// Button and highlight fill. [accentInk] is the same hue dark enough for
   /// text on a light page.
   final Color accent, accentInk;
-  const Mood(this.id, this.name, this.top, this.mid, this.glow, this.accent, this.accentInk);
+  const Mood(this.id, this.name, this.top, this.mid, this.haze, this.glow, this.accent, this.accentInk);
 }
 
 const moods = [
-  Mood('dusk', 'Dusk', Color(0xFF06161D), Color(0xFF125660), Color(0xFFFF9068), //
+  Mood('dusk', 'Dusk', Color(0xFF06161D), Color(0xFF125660), Color(0xFFB2496E), Color(0xFFFF9068), //
       Color(0xFFFF9C78), Color(0xFFAF4218)),
-  Mood('forest', 'Forest', Color(0xFF06140E), Color(0xFF17573A), Color(0xFFD3EC6E), //
+  Mood('forest', 'Forest', Color(0xFF06140E), Color(0xFF17573A), Color(0xFF4FA24B), Color(0xFFD3EC6E), //
       Color(0xFFCBE86A), Color(0xFF466400)),
-  Mood('cobalt', 'Cobalt', Color(0xFF070F25), Color(0xFF1F429E), Color(0xFF86D6FF), //
+  Mood('cobalt', 'Cobalt', Color(0xFF070F25), Color(0xFF1F429E), Color(0xFF3F7DF0), Color(0xFF86D6FF), //
       Color(0xFF8FD0FF), Color(0xFF1751B5)),
-  Mood('rose', 'Rose', Color(0xFF190911), Color(0xFF71203F), Color(0xFFFFAA92), //
+  Mood('rose', 'Rose', Color(0xFF190911), Color(0xFF71203F), Color(0xFFDB4C70), Color(0xFFFFAA92), //
       Color(0xFFFF8FA8), Color(0xFFAD2450)),
 ];
 
@@ -193,22 +196,25 @@ class SkyPainter extends CustomPainter {
             stops: const [0, 0.45, 1],
           ).createShader(r));
     final a = t * math.pi * 2;
-    void glow(double x, double y, double radius, Color c, double strength) {
+    void glow(double x, double y, double radius, List<Color> colors, List<double> stops) {
       final o = Offset(size.width * x, size.height * y);
-      final rr = size.width * radius;
       canvas.drawRect(
           r,
           Paint()
-            ..shader = RadialGradient(colors: [
-              c.withValues(alpha: strength),
-              c.withValues(alpha: strength * 0.45),
-              c.withValues(alpha: 0),
-            ], stops: const [0, 0.45, 1]).createShader(Rect.fromCircle(center: o, radius: rr)));
+            ..shader = RadialGradient(colors: colors, stops: stops)
+                .createShader(Rect.fromCircle(center: o, radius: size.width * radius)));
     }
 
+    final lift = Color.lerp(m.mid, Pal.white, 0.14)!;
     glow(-0.05 + 0.06 * math.sin(a), 0.42 + 0.04 * math.cos(a), 0.9,
-        Color.lerp(m.mid, Pal.white, 0.16)!, 0.5);
-    glow(0.95 + 0.07 * math.cos(a), 1.04 + 0.03 * math.sin(a), 1.05, m.glow, 0.92);
+        [lift.withValues(alpha: 0.5), lift.withValues(alpha: 0.2), lift.withValues(alpha: 0)], const [0, 0.5, 1]);
+    glow(0.92 + 0.07 * math.cos(a), 1.02 + 0.03 * math.sin(a), 1.12, [
+      m.glow,
+      Color.lerp(m.glow, m.haze, 0.35)!.withValues(alpha: 0.94),
+      m.haze.withValues(alpha: 0.66),
+      m.haze.withValues(alpha: 0.22),
+      m.haze.withValues(alpha: 0),
+    ], const [0, 0.24, 0.5, 0.76, 1]);
   }
 
   @override

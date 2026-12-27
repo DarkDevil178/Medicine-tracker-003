@@ -185,7 +185,7 @@ class Dock extends StatelessWidget {
                       child: Icon(Ph.plus, size: 25, color: p.onAccent),
                     ),
                   ),
-                  item(2, Ph.chartLineUp, Ph.chartLineUpFill, '20 years'),
+                  item(2, Ph.chartLineUp, Ph.chartLineUp, '20 years'),
                   item(3, Ph.wallet, Ph.walletFill, 'Wallet'),
                 ]),
               ),

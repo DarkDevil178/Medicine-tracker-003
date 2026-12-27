@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -124,6 +126,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
       );
 
   Widget _headline(String t) => Text(t,
+      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.12),
       style: const TextStyle(fontSize: 42, height: 1.06, fontWeight: FontWeight.w600, letterSpacing: -1.9));
 
   Widget _body(String t) => Text(t,
@@ -157,7 +160,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
             ),
           ),
           bottom: [
-            Cta('Get started', onTap: _next),
+            Cta('Get started', onTap: _next, onSky: true),
             const SizedBox(height: 12),
             Ghost('Restore a backup', onTap: _restore, onSky: true),
           ],
@@ -184,9 +187,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const Spacer(),
             SizedBox(
-              height: 190,
+              height: 260,
               width: double.infinity,
-              child: CustomPaint(painter: _Rise(spend / hi, mood)),
+              child: CustomPaint(painter: _Rise(math.sqrt(spend / hi), mood)),
             ),
           ]),
         ),
@@ -212,7 +215,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
           ),
         ),
         const SizedBox(height: 16),
-        Cta('Continue', onTap: _next),
+        Cta('Continue', onTap: _next, onSky: true),
       ],
     );
   }
@@ -255,7 +258,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with TickerProviderStateM
             ]),
           ),
         ),
-        bottom: [Cta('Open the app', onTap: _finish)],
+        bottom: [Cta('Open the app', onTap: _finish, onSky: true)],
       );
 
   OutlineInputBorder _line(double a, double w) => OutlineInputBorder(

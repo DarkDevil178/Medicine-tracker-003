@@ -31,6 +31,7 @@ Future<void> _fonts() async {
 void main() {
   testWidgets('screens', (tester) async {
     await tester.runAsync(_fonts);
+    debugDisableShadows = false;
     clock = () => DateTime(2026, 12, 14, 9, 30);
     store = Store(null);
     tester.view.physicalSize = const Size(1080, 2340);
@@ -112,6 +113,7 @@ void main() {
     for (final i in [0, 1, 2]) {
       await shoot('20_small_w$i', WelcomeScreen(page: i));
     }
+    debugDisableShadows = true;
     tester.platformDispatcher.clearTextScaleFactorTestValue();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));

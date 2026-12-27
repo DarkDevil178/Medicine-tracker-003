@@ -52,7 +52,7 @@ class StackPainter extends CustomPainter {
       return p;
     }
 
-    final step = niceStep(max, 3);
+    final step = niceStep(max, 4);
     final soft = Pal.white.withValues(alpha: 0.75);
     if (axes) {
       for (var v = step; v <= max; v += step) {
@@ -168,14 +168,17 @@ class BandsPainter extends CustomPainter {
 
     for (var i = n; i >= 1; i--) {
       final path = Path()..moveTo(0, edge(0, i));
-      for (var k = 1; k <= 40; k++) {
-        path.lineTo(w * k / 40, edge(k / 40, i));
+      for (var q = 1; q <= 40; q++) {
+        path.lineTo(w * q / 40, edge(q / 40, i));
       }
       path
         ..lineTo(w, h)
         ..lineTo(0, h)
         ..close();
-      final c = Color.lerp(m.glow, Color.lerp(m.mid, Pal.white, 0.14)!, (i - 1) / (n - 1))!;
+      final k = (i - 1) / (n - 1);
+      final c = k < 0.5
+          ? Color.lerp(m.glow, m.haze, k * 2)!
+          : Color.lerp(m.haze, Color.lerp(m.mid, Pal.white, 0.1)!, k * 2 - 1)!;
       canvas.drawPath(
           path,
           Paint()
@@ -186,8 +189,8 @@ class BandsPainter extends CustomPainter {
             ], stops: const [0, 0.65, 1]).createShader(Offset.zero & size));
       // A light edge gives each band some thickness.
       final rim = Path()..moveTo(0, edge(0, i));
-      for (var k = 1; k <= 40; k++) {
-        rim.lineTo(w * k / 40, edge(k / 40, i));
+      for (var q = 1; q <= 40; q++) {
+        rim.lineTo(w * q / 40, edge(q / 40, i));
       }
       canvas.drawPath(
           rim,

@@ -15,7 +15,10 @@ class CardFace extends StatelessWidget {
   final Sub sub;
   final String amount;
   final double height;
-  const CardFace(this.sub, {super.key, required this.amount, this.height = 196});
+
+  /// Replaces the days left, for a card that has no date yet.
+  final String? when;
+  const CardFace(this.sub, {super.key, required this.amount, this.height = 196, this.when});
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +72,7 @@ class CardFace extends StatelessWidget {
               ]),
             ),
             if (sub.active)
-              Text(n == 0 ? 'Today' : n == 1 ? 'Tomorrow' : '$n days',
+              Text(when ?? (n == 0 ? 'Today' : n == 1 ? 'Tomorrow' : '$n days'),
                   style: const TextStyle(
                       fontSize: 26, height: 1.1, fontWeight: FontWeight.w600, letterSpacing: -1)),
           ]),
