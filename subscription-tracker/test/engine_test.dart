@@ -6,6 +6,7 @@ Sub sub(double a, DateTime d, {Cycle c = Cycle.month, int every = 1, String id =
     Sub(id: id, name: id, amount: a, nextDue: d, cycle: c, every: every, trial: trial);
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final t = day(2026, 12, 27);
   setUp(() => clock = () => DateTime(2026, 12, 27, 8));
 
