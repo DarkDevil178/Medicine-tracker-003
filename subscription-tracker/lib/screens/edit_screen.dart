@@ -172,7 +172,7 @@ class _EditScreenState extends State<EditScreen> {
                   // Folds down while the keyboard is up, so the fields stay in view.
                   child: CardFace(_build(v ?? 0, n ?? 1),
                       amount: store.fmt(v ?? 0),
-                      when: _dateSet ? null : 'No date yet',
+                      when: _dateSet ? null : 'No date',
                       height: (typing ? 118 : 178) * scale),
                 ),
               ),

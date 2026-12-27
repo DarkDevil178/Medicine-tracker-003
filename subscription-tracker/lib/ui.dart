@@ -385,8 +385,11 @@ class SkyPage extends StatefulWidget {
   final Widget header;
   final List<Widget> sheet;
   final double skyHeight;
+
+  /// Darkens the glow, for headers with small text low on the page.
+  final bool shade;
   final ScrollController? controller;
-  const SkyPage({super.key, required this.header, required this.sheet, this.skyHeight = 560, this.controller});
+  const SkyPage({super.key, required this.header, required this.sheet, this.skyHeight = 560, this.shade = false, this.controller});
   @override
   State<SkyPage> createState() => _SkyPageState();
 }
@@ -442,7 +445,10 @@ class _SkyPageState extends State<SkyPage> {
             left: 0,
             right: 0,
             height: _headH == null ? widget.skyHeight + top : _headH! + rSheet,
-            child: RepaintBoundary(child: CustomPaint(painter: SkyPainter(p.mood))),
+            child: RepaintBoundary(child: CustomPaint(
+              painter: SkyPainter(p.mood),
+              foregroundPainter: widget.shade ? _Shade(p.mood.top) : null,
+            )),
           ),
           SingleChildScrollView(
             controller: _c,
@@ -480,6 +486,27 @@ class _SkyPageState extends State<SkyPage> {
       ),
     );
   }
+}
+
+class _Shade extends CustomPainter {
+  final Color c;
+  const _Shade(this.c);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawRect(
+        r,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [c.withValues(alpha: 0), c.withValues(alpha: 0.5)],
+            stops: const [0.45, 0.85],
+          ).createShader(r));
+  }
+
+  @override
+  bool shouldRepaint(_Shade o) => o.c != c;
 }
 
 /// Plain page with a large title and room for the status bar.

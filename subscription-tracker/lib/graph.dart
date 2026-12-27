@@ -53,7 +53,7 @@ class StackPainter extends CustomPainter {
     }
 
     final step = niceStep(max, 4);
-    final soft = Pal.white.withValues(alpha: 0.75);
+    final soft = Pal.white.withValues(alpha: 0.92);
     if (axes) {
       for (var v = step; v <= max; v += step) {
         canvas.drawLine(Offset(0, y(v)), Offset(size.width, y(v)),

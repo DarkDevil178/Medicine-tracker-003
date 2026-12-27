@@ -173,6 +173,7 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
 
         return SkyPage(
           controller: _scroll,
+          shade: true,
           header: header,
           sheet: [
             const Title2('What adds up the most'),
