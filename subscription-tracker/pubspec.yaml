@@ -1,7 +1,7 @@
 name: subscription_tracker
 description: "Subscription Tracker - see what every subscription costs you over 20 years. Offline."
 publish_to: "none"
-version: 0.1.0+1
+version: 2.0.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -19,15 +19,19 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Jakarta
+    - family: Geist
       fonts:
-        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+        - asset: assets/fonts/Geist_400Regular.ttf
           weight: 400
-        - asset: assets/fonts/PlusJakartaSans_500Medium.ttf
+        - asset: assets/fonts/Geist_500Medium.ttf
           weight: 500
-        - asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf
+        - asset: assets/fonts/Geist_600SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/PlusJakartaSans_700Bold.ttf
+        - asset: assets/fonts/Geist_700Bold.ttf
           weight: 700
-        - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
-          weight: 800
+    - family: Phosphor
+      fonts:
+        - asset: assets/fonts/Phosphor.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf

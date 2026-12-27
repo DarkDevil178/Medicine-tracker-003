@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -44,11 +46,18 @@ object WidgetData {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    fun background(data: JSONObject): Int = when (data.optString("mood")) {
+        "forest" -> R.drawable.widget_forest
+        "cobalt" -> R.drawable.widget_cobalt
+        "rose" -> R.drawable.widget_rose
+        else -> R.drawable.widget_dusk
+    }
+
     private val colors = intArrayOf(
         R.color.s0, R.color.s1, R.color.s2, R.color.s3, R.color.s4, R.color.s5, R.color.s6, R.color.s7
     )
 
-    fun color(ctx: Context, i: Int): Int = ctx.getColor(if (i in 0..7) colors[i] else R.color.w_mute)
+    fun color(ctx: Context, i: Int): Int = ctx.getColor(if (i in 0..7) colors[i] else R.color.w_rest)
 
     /** Same grouping as the app: 1,55,760 for rupees, 155,760 for the rest. */
     fun money(v: Double, symbol: String): String {
@@ -89,6 +98,7 @@ class NextWidget : AppWidgetProvider() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_next)
             v.setOnClickPendingIntent(R.id.root, WidgetData.open(ctx))
             val data = WidgetData.read(ctx)
+            v.setInt(R.id.root, "setBackgroundResource", WidgetData.background(data))
             val now = LocalDate.now()
             val pays = data.optJSONArray("pays")
             var left = 0.0
@@ -127,6 +137,7 @@ class FutureWidget : AppWidgetProvider() {
             val v = RemoteViews(ctx.packageName, R.layout.widget_future)
             v.setOnClickPendingIntent(R.id.root, WidgetData.open(ctx))
             val data = WidgetData.read(ctx)
+            v.setInt(R.id.root, "setBackgroundResource", WidgetData.background(data))
             val layers = data.optJSONArray("layers")
             if (layers == null || layers.length() == 0) {
                 v.setTextViewText(R.id.label, "In 20 years")
@@ -158,7 +169,7 @@ class FutureWidget : AppWidgetProvider() {
             var base = DoubleArray(n + 1)
             val fill = Paint(Paint.ANTI_ALIAS_FLAG)
             val gap = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = ctx.getColor(R.color.w_surface)
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
                 style = Paint.Style.STROKE
                 strokeWidth = 4f
             }

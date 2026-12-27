@@ -7,8 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../engine.dart';
+import '../graph.dart';
+import '../icons.dart';
 import '../store.dart';
-import '../strata.dart';
 import '../theme.dart';
 import '../ui.dart';
 
@@ -23,8 +24,7 @@ class ShareScreen extends StatefulWidget {
 
 class _ShareScreenState extends State<ShareScreen> {
   final _key = GlobalKey();
-  bool _names = true;
-  bool _busy = false;
+  bool _names = true, _busy = false;
 
   Future<void> _share() async {
     setState(() => _busy = true);
@@ -45,81 +45,87 @@ class _ShareScreenState extends State<ShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pr = widget.projection;
+    final pr = widget.projection, y = widget.year;
     final p = Pal.of(context);
-    final y = widget.year;
-    final layers = foldLayers([
-      for (final l in pr.layers) Layer(l.sub, l.cum.sublist(0, y + 1)),
-    ]);
+    final layers = foldLayers([for (final l in pr.layers) Layer(l.sub, l.cum.sublist(0, y + 1))]);
     final goal = store.goalText(pr.total[y]);
+    final month = pr.layers.fold<double>(0, (t, l) => t + l.sub.perMonth);
+    final soft = Pal.white.withValues(alpha: 0.88);
     return Scaffold(
-      appBar: AppBar(title: const Text('Share your total')),
-      body: ListView(padding: const EdgeInsets.all(20), children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: RepaintBoundary(
-            key: _key,
-            child: AspectRatio(
-              aspectRatio: 4 / 5,
-              child: Container(
-                color: p.surface,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 26, 24, 0),
+      body: PlainPage(title: 'Share your total', leading: const BackBtn(), bottom: 32, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(rCard),
+            child: RepaintBoundary(
+              key: _key,
+              child: AspectRatio(
+                aspectRatio: 4 / 5,
+                child: MediaQuery.withNoTextScaling(
+                  child: CustomPaint(
+                    painter: SkyPainter(p.mood),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('My subscriptions cost ${store.big(pr.layers.fold<double>(0, (t, l) => t + l.sub.perMonth))} a month.',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 10),
-                      Text(y == 1 ? 'In 1 year that is' : 'In $y years that is',
-                          style: TextStyle(fontSize: 15, color: p.mute)),
-                      BigFigure(store.big(pr.total[y]), size: 50),
-                      if (goal != null) ...[
-                        const SizedBox(height: 6),
-                        Tag('Enough for a $goal', color: p.accent),
-                      ],
-                      if (_names) ...[
-                        const SizedBox(height: 14),
-                        Wrap(spacing: 14, runSpacing: 6, children: [
-                          for (final l in layers.take(4))
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                              Container(
-                                  width: 11,
-                                  height: 11,
-                                  decoration: BoxDecoration(
-                                      color: p.sub(l.sub?.color),
-                                      borderRadius: BorderRadius.circular(3))),
-                              const SizedBox(width: 6),
-                              Text(l.sub?.name ?? 'Everything else',
-                                  style: const TextStyle(fontSize: 13)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(26, 28, 26, 0),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('My subscriptions cost ${store.big(month)} a month. In ${y == 1 ? '1 year' : '$y years'} that is',
+                              style: TextStyle(fontSize: 17, height: 1.35, color: soft)),
+                          const SizedBox(height: 8),
+                          Figure(store.big(pr.total[y]), size: 60, color: Pal.white),
+                          if (goal != null) ...[
+                            const SizedBox(height: 8),
+                            Text('Enough for a $goal.',
+                                style: const TextStyle(
+                                    fontSize: 17, fontWeight: FontWeight.w600, color: Pal.white)),
+                          ],
+                          if (_names) ...[
+                            const SizedBox(height: 16),
+                            Wrap(spacing: 16, runSpacing: 7, children: [
+                              for (final l in layers.take(4))
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                          color: Pal.sub(l.sub?.color),
+                                          borderRadius: BorderRadius.circular(4))),
+                                  const SizedBox(width: 7),
+                                  Text(l.sub?.name ?? 'Everything else',
+                                      style: const TextStyle(fontSize: 14, color: Pal.white)),
+                                ]),
                             ]),
+                          ],
                         ]),
-                      ],
+                      ),
+                      const SizedBox(height: 14),
+                      Expanded(
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: StackPainter(
+                              layers: layers, symbol: store.symbol, //
+                              startYear: pr.start.year, max: pr.total[y], axes: false),
+                        ),
+                      ),
                     ]),
                   ),
-                  const SizedBox(height: 14),
-                  Expanded(
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: StrataPainter(
-                          p: p, layers: layers, symbol: store.symbol, //
-                          startYear: pr.start.year, max: pr.total[y], axes: false),
-                    ),
-                  ),
-                ]),
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Show the names', style: TextStyle(fontWeight: FontWeight.w600)),
-          value: _names,
-          onChanged: (v) => setState(() => _names = v),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 14, 16, 14),
+          child: Row(children: [
+            const Expanded(
+                child: Text('Show the names',
+                    style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500))),
+            Switch(value: _names, onChanged: (v) => setState(() => _names = v)),
+          ]),
         ),
-        const SizedBox(height: 8),
-        GradientButton(
-            onPressed: _busy ? null : _share, icon: Icons.ios_share_rounded, label: 'Share picture'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Cta('Share picture', icon: Ph.export, onTap: _busy ? null : _share),
+        ),
       ]),
     );
   }

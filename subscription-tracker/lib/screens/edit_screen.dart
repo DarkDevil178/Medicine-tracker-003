@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../engine.dart';
+import '../icons.dart';
 import '../native.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'wallet_screen.dart' show CardFace;
 
 const _common = <(String, String)>[
   ('Netflix', 'Entertainment'),
@@ -19,6 +21,7 @@ const _common = <(String, String)>[
   ('Gym', 'Fitness'),
 ];
 
+/// Add or edit. The card at the top updates as you type.
 class EditScreen extends StatefulWidget {
   final Sub? sub;
   const EditScreen({super.key, this.sub});
@@ -69,43 +72,42 @@ class _EditScreenState extends State<EditScreen> {
     return n != null && n >= 1 && n <= 999 ? n : null;
   }
 
-  Sub? _draft() {
-    final v = _value, n = _times;
-    if (v == null || n == null) return null;
-    return Sub(
-      id: old?.id ?? 's${clock().microsecondsSinceEpoch}',
-      name: _name.text.trim(),
-      amount: v,
-      cycle: _cycle,
-      every: n,
-      nextDue: _due,
-      // Keep "the 31st" if the date itself was not changed.
-      anchorDay: old != null && _due == old!.nextDue ? old!.anchorDay : _due.day,
-      category: _category,
-      payWith: _pay.text.trim(),
-      color: _color,
-      status: old?.status ?? SubStatus.active,
-      statusSince: old?.statusSince,
-      trial: _trial,
-      remind: _remind.toList()..sort(),
-    );
-  }
+  Sub _build(double amount, int every) => Sub(
+        id: old?.id ?? 's${clock().microsecondsSinceEpoch}',
+        name: _name.text.trim(),
+        amount: amount,
+        cycle: _cycle,
+        every: every,
+        nextDue: _due,
+        // Keep "the 31st" if the date itself was not changed.
+        anchorDay: old != null && _due == old!.nextDue ? old!.anchorDay : _due.day,
+        category: _category,
+        payWith: _pay.text.trim(),
+        color: _color,
+        status: old?.status ?? SubStatus.active,
+        statusSince: old?.statusSince,
+        trial: _trial,
+        remind: _remind.toList()..sort(),
+      );
 
   Future<void> _save() async {
-    final d = _draft();
-    if (d == null || d.name.isEmpty || !_dateSet) {
+    final v = _value, n = _times;
+    final problem = _name.text.trim().isEmpty
+        ? 'Enter a name'
+        : v == null
+            ? 'Enter the amount'
+            : n == null
+                ? 'Enter how often it repeats'
+                : !_dateSet
+                    ? 'Pick the next deduction date'
+                    : null;
+    if (problem != null) {
       setState(() => _tried = true);
-      toast(
-          context,
-          d == null && _value == null
-              ? 'Enter the amount'
-              : _name.text.trim().isEmpty
-                  ? 'Enter a name'
-                  : !_dateSet
-                      ? 'Pick the next deduction date'
-                      : 'Enter how often it repeats');
+      toast(context, problem);
       return;
     }
+    final d = _build(v!, n!);
+    HapticFeedback.mediumImpact();
     final nav = Navigator.of(context);
     store.put(d);
     nav.pop();
@@ -132,266 +134,283 @@ class _EditScreenState extends State<EditScreen> {
     }
   }
 
-  InputDecoration _bare(String hint, String? error) => InputDecoration(
-        hintText: hint,
-        errorText: error,
-        filled: false,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 6),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-      );
-
-  Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(top: 26, bottom: 10),
-        child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+  Widget _label(String t, {double top = 28}) => Padding(
+        padding: EdgeInsets.only(top: top, bottom: 10),
+        child: Text(t,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.3)),
       );
 
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
-    final draft = _draft();
-    final future = draft == null
+    final v = _value, n = _times;
+    final future = v == null || n == null
         ? null
-        : project([draft], today, rise: store.riseOn ? store.rise / 100 : 0).total.last;
+        : project([_build(v, n)], today, rise: store.riseOn ? store.rise / 100 : 0).total.last;
     final usedPay = {
       for (final s in store.subs)
         if (s.payWith.isNotEmpty) s.payWith,
       'UPI', 'Credit card', 'Debit card',
     }.take(6).toList();
-    final presets = <((Cycle, int)?, String)>[
-      ((Cycle.week, 1), 'Weekly'),
-      ((Cycle.month, 1), 'Monthly'),
-      ((Cycle.month, 3), 'Every 3 months'),
-      ((Cycle.month, 6), 'Every 6 months'),
-      ((Cycle.year, 1), 'Yearly'),
-      (null, 'Custom'),
-    ];
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(old == null ? 'Add subscription' : 'Edit ${old!.name}')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        GlassCard(
-          padding: const EdgeInsets.all(18),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Mono(
-                Sub(id: '', name: _name.text.trim().isEmpty ? '+' : _name.text, amount: 0, nextDue: _due, color: _color),
-                size: 60),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                TextField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.2),
-                  decoration: _bare('Name of the subscription',
-                      _tried && _name.text.trim().isEmpty ? 'Enter a name' : null),
-                  onChanged: (_) => setState(() {}),
+      body: PlainPage(
+        title: old == null ? 'Add a subscription' : 'Edit',
+        leading: const BackBtn(),
+        bottom: 24,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              ExcludeSemantics(
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  // Folds down while the keyboard is up, so the fields stay in view.
+                  child: CardFace(_build(v ?? 0, n ?? 1),
+                      amount: store.fmt(v ?? 0), height: (typing ? 118 : 178) * scale),
                 ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _amount,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                  style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1),
-                  decoration: _bare('0', _tried && _value == null ? 'Enter an amount above 0' : null)
-                      .copyWith(
-                          prefixIcon: Text('${store.symbol} ',
-                              style: TextStyle(
-                                  fontSize: 30, fontWeight: FontWeight.w700, color: p.mute)),
-                          prefixIconConstraints: const BoxConstraints()),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ]),
-            ),
-          ]),
-        ),
-        if (old == null && _name.text.isEmpty) ...[
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              children: [
-                for (final c in _common)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Pick<(String, String)>(
-                      options: [(c, c.$1)],
-                      selected: (_) => false,
-                      onTap: (c) => setState(() {
-                        _name.text = c.$1;
-                        _category = c.$2;
-                      }),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-        _label('How often'),
-        Pick<(Cycle, int)?>(
-          options: presets,
-          selected: (v) => v == null ? _custom : !_custom && v.$1 == _cycle && v.$2 == _step,
-          onTap: (v) => setState(() {
-            _custom = v == null;
-            if (v != null) {
-              _cycle = v.$1;
-              _step = v.$2;
-            }
-          }),
-        ),
-        if (_custom) ...[
-          const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-              width: 96,
-              child: TextField(
-                controller: _every,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+              _label('Name', top: 22),
+              TextField(
+                controller: _name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
-                    labelText: 'Every', errorText: _times == null ? '1 to 999' : null),
+                    hintText: 'Netflix, gym, broadband',
+                    errorText: _tried && _name.text.trim().isEmpty ? 'Enter a name' : null),
                 onChanged: (_) => setState(() {}),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Pick<Cycle>(
-                options: const [
-                  (Cycle.day, 'days'),
-                  (Cycle.week, 'weeks'),
-                  (Cycle.month, 'months'),
-                  (Cycle.year, 'years'),
-                ],
-                selected: (c) => c == _cycle,
-                onTap: (c) => setState(() => _cycle = c),
-              ),
-            ),
-          ]),
-        ],
-        const SizedBox(height: 26),
-        Material(
-          color: p.surface,
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: _tried && !_dateSet ? Theme.of(context).colorScheme.error : p.line)),
-          clipBehavior: Clip.antiAlias,
-          child: Column(children: [
-            ListTile(
-              onTap: _pickDate,
-              leading: IconBubble(icon: Icons.event_rounded, size: 42),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              title: Text(_trial ? 'Trial ends, first charge' : 'Next deduction',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              trailing: Text(_dateSet ? niceDate(_due) : 'Pick a date',
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700, color: _dateSet ? p.ink : p.mute)),
-            ),
-            Divider(height: 1, indent: 18, color: p.line),
-            SwitchListTile(
-              secondary: IconBubble(icon: Icons.hourglass_bottom_rounded, size: 42, color: p.warn),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              title: const Text('Free trial right now', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('Louder reminder before the first charge',
-                  style: TextStyle(color: p.mute, fontSize: 13.5)),
-              value: _trial,
-              onChanged: (v) => setState(() {
-                _trial = v;
-                if (v) _remind.addAll([1, 3]);
-              }),
-            ),
-          ]),
-        ),
-        _label('Remind me'),
-        Pick<int>(
-          options: const [(7, '7 days before'), (3, '3 days before'), (1, '1 day before'), (0, 'Same day')],
-          selected: _remind.contains,
-          onTap: (n) => setState(() => _remind.contains(n) ? _remind.remove(n) : _remind.add(n)),
-        ),
-        _label('Category'),
-        Pick<String>(
-          options: [for (final c in categories) (c, c)],
-          selected: (c) => c == _category,
-          onTap: (c) => setState(() => _category = c),
-        ),
-        _label('Paid with'),
-        TextField(
-          controller: _pay,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(hintText: 'Which card, UPI or account'),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 10),
-        Pick<String>(
-          options: [for (final c in usedPay) (c, c)],
-          selected: (c) => c == _pay.text,
-          onTap: (c) => setState(() => _pay.text = c),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text('Just a label. Never enter a card number or PIN.',
-              style: TextStyle(fontSize: 13, color: p.mute)),
-        ),
-        _label('Colour in the graph'),
-        Wrap(spacing: 4, runSpacing: 4, children: [
-          for (var i = 0; i < 8; i++)
-            Semantics(
-              button: true,
-              selected: _color == i,
-              label: colorNames[i],
-              child: InkResponse(
-                onTap: () => setState(() => _color = i),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: p.series[i],
-                      borderRadius: BorderRadius.circular(10),
-                      border: _color == i
-                          ? Border.all(color: p.ink, width: 3, strokeAlign: BorderSide.strokeAlignOutside)
-                          : null,
-                    ),
+              if (old == null && _name.text.isEmpty) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(48).clamp(48, 76).toDouble(),
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final c in _common)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Pick<(String, String)>(
+                            options: [(c, c.$1)],
+                            selected: (_) => false,
+                            onTap: (c) => setState(() {
+                              _name.text = c.$1;
+                              _category = c.$2;
+                            }),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ],
+              _label('Amount each time', top: 22),
+              TextField(
+                controller: _amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, letterSpacing: -1),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  prefixText: '${store.symbol} ',
+                  prefixStyle: TextStyle(
+                      fontFamily: 'Geist', fontSize: 28, fontWeight: FontWeight.w500, color: p.mute),
+                  errorText: _tried && v == null ? 'Enter an amount above 0' : null,
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-            ),
-        ]),
-      ]),
-      bottomNavigationBar: Material(
-        color: p.surface,
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.viewInsetsOf(context).bottom),
-            child: Row(children: [
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('In 20 years',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.mute)),
-                      BigFigure(future == null ? '${store.symbol}0' : store.big(future), size: 24),
+              _label('How often'),
+              Pick<(Cycle, int)?>(
+                options: const [
+                  ((Cycle.month, 1), 'Monthly'),
+                  ((Cycle.year, 1), 'Yearly'),
+                  ((Cycle.month, 3), 'Every 3 months'),
+                  ((Cycle.month, 6), 'Every 6 months'),
+                  ((Cycle.week, 1), 'Weekly'),
+                  (null, 'Custom'),
+                ],
+                selected: (x) => x == null ? _custom : !_custom && x.$1 == _cycle && x.$2 == _step,
+                onTap: (x) => setState(() {
+                  _custom = x == null;
+                  if (x != null) {
+                    _cycle = x.$1;
+                    _step = x.$2;
+                  }
+                }),
+              ),
+              if (_custom) ...[
+                const SizedBox(height: 14),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(
+                    width: 100,
+                    child: TextField(
+                      controller: _every,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                          labelText: 'Every', errorText: n == null ? '1 to 999' : null),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Pick<Cycle>(
+                      options: const [
+                        (Cycle.day, 'days'),
+                        (Cycle.week, 'weeks'),
+                        (Cycle.month, 'months'),
+                        (Cycle.year, 'years'),
+                      ],
+                      selected: (c) => c == _cycle,
+                      onTap: (c) => setState(() => _cycle = c),
+                    ),
+                  ),
+                ]),
+              ],
+              const SizedBox(height: 26),
+              Block([
+                InkWell(
+                  onTap: _pickDate,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
+                    child: Row(children: [
+                      Icon(Ph.calendarBlank, size: 24, color: _tried && !_dateSet ? p.badInk : p.mute),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(_trial ? 'Trial ends' : 'Next deduction',
+                            style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500)),
+                      ),
+                      Text(_dateSet ? niceDate(_due) : 'Pick a date',
+                          style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w600,
+                              color: _tried && !_dateSet ? p.badInk : p.accentInk)),
                     ]),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => _setTrial(!_trial),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 12, 8),
+                    child: Row(children: [
+                      Icon(Ph.hourglassMedium, size: 24, color: p.mute),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('Free trial right now',
+                              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500)),
+                          Text('Adds a louder reminder', style: TextStyle(fontSize: 14, color: p.mute)),
+                        ]),
+                      ),
+                      Switch(value: _trial, onChanged: _setTrial),
+                    ]),
+                  ),
+                ),
+              ], margin: EdgeInsets.zero),
+              _label('Remind me'),
+              Pick<int>(
+                options: const [
+                  (0, 'On the day'),
+                  (1, '1 day before'),
+                  (3, '3 days before'),
+                  (7, '7 days before'),
+                ],
+                selected: _remind.contains,
+                onTap: (n) => setState(() => _remind.contains(n) ? _remind.remove(n) : _remind.add(n)),
               ),
-              const SizedBox(width: 16),
-              GradientButton(
-                  expand: false,
-                  icon: Icons.check_rounded,
-                  label: old == null ? 'Add' : 'Save',
-                  onPressed: _save),
+              _label('Paid with'),
+              TextField(
+                controller: _pay,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                    hintText: 'Which card, UPI or account',
+                    helperText: 'Just a label. Never enter a card number or PIN.'),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              Pick<String>(
+                options: [for (final c in usedPay) (c, c)],
+                selected: (c) => c == _pay.text,
+                onTap: (c) => setState(() => _pay.text = c),
+              ),
+              _label('Category'),
+              Pick<String>(
+                options: [for (final c in categories) (c, c)],
+                selected: (c) => c == _category,
+                onTap: (c) => setState(() => _category = c),
+              ),
+              _label('Card colour'),
+              Row(children: [
+                for (var i = 0; i < 8; i++)
+                  Expanded(
+                    child: Press(
+                      label: colorNames[i],
+                      selected: _color == i,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _color = i);
+                      },
+                      child: SizedBox(
+                        height: 48,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            width: _color == i ? 38 : 32,
+                            height: _color == i ? 38 : 32,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: cardGradient(Pal.series[i]),
+                              border: _color == i
+                                  ? Border.all(
+                                      color: p.ink, width: 3, strokeAlign: BorderSide.strokeAlignOutside)
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
             ]),
           ),
+        ],
+      ),
+      bottomNavigationBar: Material(
+        color: p.surface,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+              24,
+              12,
+              16,
+              12 +
+                  (typing
+                      ? MediaQuery.viewInsetsOf(context).bottom
+                      : MediaQuery.viewPaddingOf(context).bottom)),
+          child: Row(children: [
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('In 20 years', style: TextStyle(fontSize: 14, color: p.mute)),
+                    Figure(future == null ? '${store.symbol}0' : store.big(future), size: 26),
+                  ]),
+            ),
+            const SizedBox(width: 16),
+            Cta(old == null ? 'Add' : 'Save', icon: Ph.check, wide: false, onTap: _save),
+          ]),
         ),
       ),
     );
   }
+
+  void _setTrial(bool v) => setState(() {
+        _trial = v;
+        if (v) _remind.addAll([1, 3]);
+      });
 }

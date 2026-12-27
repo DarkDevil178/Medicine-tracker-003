@@ -5,10 +5,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../engine.dart';
+import '../icons.dart';
 import '../native.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'welcome_screen.dart' show MoodPicker;
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -64,6 +66,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     }
     try {
       await store.restore(text);
+      store.welcomed = true;
+      store.changed();
       if (mounted) toast(context, 'Backup restored');
     } on FormatException catch (e) {
       if (mounted) toast(context, '${e.message}. Nothing was changed');
@@ -77,54 +81,74 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     }
   }
 
+  Future<void> _rename() async {
+    final c = TextEditingController(text: store.name);
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('What should we call you?'),
+        content: TextField(
+            controller: c,
+            autofocus: true,
+            maxLength: 20,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(hintText: 'Your first name', counterText: '')),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        actions: [Cta('Save', wide: false, onTap: () => Navigator.pop(ctx, c.text.trim()))],
+      ),
+    );
+    if (v != null) {
+      store.name = v;
+      store.changed();
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Live((context) {
         final p = Pal.of(context);
         final time = TimeOfDay(hour: store.remindAt ~/ 60, minute: store.remindAt % 60);
-        Widget tile(IconData icon, String title, {String? sub, Color? color, Widget? trailing, VoidCallback? onTap}) => ListTile(
+        Widget row(IconData icon, String title, {String? sub, String? value, Color? color, VoidCallback? onTap}) =>
+            InkWell(
               onTap: onTap,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              leading: IconBubble(icon: icon, size: 42, color: color),
-              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: sub == null ? null : Text(sub, style: TextStyle(color: p.mute, fontSize: 13.5)),
-              trailing: trailing,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                child: Row(children: [
+                  Icon(icon, size: 24, color: color ?? p.mute),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(title,
+                          style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500, color: color)),
+                      if (sub != null) ...[
+                        const SizedBox(height: 2),
+                        Text(sub, style: TextStyle(fontSize: 14, height: 1.35, color: p.mute)),
+                      ],
+                    ]),
+                  ),
+                  if (value != null) ...[
+                    const SizedBox(width: 12),
+                    Text(value,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: p.accentInk)),
+                  ],
+                ]),
+              ),
             );
-        Widget pad(Widget w) => Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: w);
+        Widget pad(Widget w) =>
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: w);
+        Widget note(String t) => Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Text(t, style: TextStyle(fontSize: 14, height: 1.4, color: p.mute)),
+            );
+
         return Scaffold(
-          appBar: AppBar(title: const Text('Settings')),
-          body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
-            const SectionHeader('Reminders'),
-            Rows([
-              tile(Icons.alarm_rounded, 'Reminder time',
-                  sub: 'May arrive a few minutes late to save battery',
-                  trailing: Text(time.format(context),
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)), onTap: () async {
-                final t = await showTimePicker(context: context, initialTime: time);
-                if (t != null) {
-                  store.remindAt = t.hour * 60 + t.minute;
-                  store.changed();
-                }
-              }),
-              if (!_notif)
-                tile(Icons.notifications_off_outlined, 'Notifications are off',
-                    sub: 'Turn them on to get reminders',
-                    trailing: Icon(Icons.warning_amber_rounded, color: p.warn),
-                    onTap: Native.openNotificationSettings),
+          body: PlainPage(title: 'Settings', leading: const BackBtn(), bottom: 40, children: [
+            Block([
+              row(Ph.user, 'Your name',
+                  value: store.name.isEmpty ? 'Add' : store.name, onTap: _rename),
             ]),
-            const SectionHeader('Home screen widgets'),
-            Rows([
-              tile(Icons.view_list_rounded, 'Add Next payments',
-                  sub: 'What is due soon and what is left this month',
-                  trailing: const Icon(Icons.add_rounded),
-                  onTap: () => _widget('next')),
-              tile(Icons.stacked_line_chart_rounded, 'Add 20-year total',
-                  sub: 'Your stacked graph, always in view',
-                  trailing: const Icon(Icons.add_rounded),
-                  onTap: () => _widget('future')),
-            ]),
-            const SectionHeader('Theme'),
-            pad(const _Themes()),
-            const SizedBox(height: 14),
+            const Title2('Sky'),
+            pad(const MoodPicker()),
+            const SizedBox(height: 18),
             pad(Pick<ThemeMode>(
               options: const [
                 (ThemeMode.system, 'Same as phone'),
@@ -137,91 +161,58 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 store.changed();
               },
             )),
-            const SectionHeader('Currency'),
+            const Title2('Reminders'),
+            Block([
+              row(Ph.clock, 'Reminder time',
+                  sub: 'Can arrive a few minutes late to save battery',
+                  value: time.format(context), onTap: () async {
+                final t = await showTimePicker(context: context, initialTime: time);
+                if (t != null) {
+                  store.remindAt = t.hour * 60 + t.minute;
+                  store.changed();
+                }
+              }),
+              if (!_notif)
+                row(Ph.bellSlash, 'Notifications are off',
+                    sub: 'Turn them on to get reminders',
+                    color: p.warnInk,
+                    onTap: Native.openNotificationSettings),
+            ]),
+            const Title2('Home screen widgets'),
+            Block([
+              row(Ph.listBullets, 'Next payments',
+                  sub: 'What is due soon and what is left this month',
+                  value: 'Add',
+                  onTap: () => _widget('next')),
+              row(Ph.chartLineUp, '20-year total',
+                  sub: 'Your stacked graph, always in view',
+                  value: 'Add',
+                  onTap: () => _widget('future')),
+            ]),
+            const Title2('Currency'),
             pad(Pick<String>(
               options: const [('₹', '₹ Rupee'), (r'$', r'$ Dollar'), ('€', '€ Euro'), ('£', '£ Pound')],
               selected: (s) => s == store.symbol,
               onTap: store.setSymbol,
             )),
-            const SizedBox(height: 8),
-            pad(Text('Changes the symbol only. Amounts are not converted.',
-                style: TextStyle(fontSize: 13.5, color: p.mute))),
-            const SectionHeader('Your data'),
-            Rows([
-              tile(Icons.ios_share_rounded, 'Back up', sub: 'Save a file to Drive, WhatsApp or anywhere', onTap: _backup),
-              tile(Icons.restore_rounded, 'Restore from a backup', onTap: _restore),
+            note('Changes the symbol only. Amounts are not converted.'),
+            const Title2('Your data'),
+            Block([
+              row(Ph.uploadSimple, 'Back up', sub: 'Save a file to Drive, WhatsApp or anywhere', onTap: _backup),
+              row(Ph.downloadSimple, 'Restore from a backup', onTap: _restore),
               if (store.subs.isNotEmpty)
-                tile(Icons.delete_outline_rounded, 'Erase everything', onTap: () async {
-                  if (await confirm(context, 'Erase everything?',
-                      'All subscriptions and history are removed from this phone. This cannot be undone.', 'Erase')) {
+                row(Ph.eraser, 'Erase everything', color: p.badInk, onTap: () async {
+                  if (await confirm(
+                      context,
+                      'Erase everything?',
+                      'All subscriptions and history are removed from this phone. This cannot be undone.',
+                      'Erase')) {
                     store.eraseAll();
                   }
                 }),
             ]),
-            const SizedBox(height: 12),
-            pad(Text('Works offline. No account, and nothing leaves this phone unless you share it.',
-                style: TextStyle(fontSize: 13.5, height: 1.4, color: p.mute))),
+            note('Works offline. No account, and nothing leaves this phone unless you share it.'),
           ]),
         );
       });
-}
-
-/// The six themes, each shown in its own colours.
-class _Themes extends StatelessWidget {
-  const _Themes();
-  @override
-  Widget build(BuildContext context) {
-    final now = Pal.of(context);
-    return LayoutBuilder(builder: (context, box) {
-      final w = (box.maxWidth - 20) / 3;
-      return Wrap(spacing: 10, runSpacing: 10, children: [
-        for (final t in appThemes)
-          Builder(builder: (context) {
-            final c = now.dark ? t.dark : t.light;
-            final on = t.id == store.look;
-            return Semantics(
-              button: true,
-              selected: on,
-              label: '${t.name} theme',
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: () {
-                  store.look = t.id;
-                  store.changed();
-                },
-                child: Container(
-                  width: w,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: on ? c.accent : now.line, width: on ? 2 : 1),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-                          child: on ? Icon(Icons.check_rounded, size: 17, color: c.onAccent) : null),
-                      const SizedBox(width: 6),
-                      Expanded(
-                          child: Container(
-                              height: 8,
-                              decoration: BoxDecoration(
-                                  color: c.accentSoft, borderRadius: BorderRadius.circular(9)))),
-                    ]),
-                    const SizedBox(height: 10),
-                    FittedBox(
-                      child: Text(t.name,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.text)),
-                    ),
-                  ]),
-                ),
-              ),
-            );
-          }),
-      ]);
-    });
-  }
 }

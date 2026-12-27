@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'engine.dart';
+import 'icons.dart';
 import 'native.dart';
 
 class Goal {
@@ -18,16 +19,29 @@ class Goal {
 }
 
 const goalIcons = <String, IconData>{
-  'movie': Icons.local_movies_outlined,
-  'phone': Icons.smartphone_outlined,
-  'trip': Icons.luggage_outlined,
-  'beach': Icons.beach_access_outlined,
-  'laptop': Icons.laptop_mac_outlined,
-  'scooter': Icons.moped_outlined,
-  'bike': Icons.two_wheeler_outlined,
-  'car': Icons.directions_car_outlined,
-  'home': Icons.home_outlined,
-  'star': Icons.star_outline_rounded,
+  'movie': Ph.filmSlate,
+  'phone': Ph.deviceMobile,
+  'trip': Ph.suitcaseRolling,
+  'beach': Ph.island,
+  'laptop': Ph.laptop,
+  'scooter': Ph.moped,
+  'bike': Ph.motorcycle,
+  'car': Ph.carProfile,
+  'home': Ph.house,
+  'star': Ph.star,
+};
+
+const categoryIcons = <String, IconData>{
+  'Entertainment': Ph.filmSlate,
+  'Music': Ph.musicNotes,
+  'Phone and internet': Ph.wifiHigh,
+  'Software': Ph.cloud,
+  'Fitness': Ph.barbell,
+  'News and learning': Ph.bookOpen,
+  'Shopping': Ph.shoppingBag,
+  'Home': Ph.house,
+  'Insurance': Ph.shieldCheck,
+  'Other': Ph.squaresFour,
 };
 
 /// Rough starting prices. The user can change every one of them.
@@ -66,7 +80,9 @@ class Store extends ChangeNotifier {
   List<Goal> goals = defaultGoals('₹');
   String symbol = '₹';
   ThemeMode theme = ThemeMode.system;
-  String look = 'neon';
+  String look = 'dusk';
+  String name = '';
+  bool welcomed = false;
   int remindAt = 9 * 60;
   bool riseOn = false;
   double rise = 8;
@@ -104,7 +120,9 @@ class Store extends ChangeNotifier {
     final newTheme = ThemeMode.values.byName(set['theme'] as String? ?? 'system');
     symbol = set['symbol'] as String? ?? '₹';
     theme = newTheme;
-    look = set['look'] as String? ?? 'neon';
+    look = set['look'] as String? ?? 'dusk';
+    name = set['name'] as String? ?? '';
+    welcomed = set['welcomed'] as bool? ?? false;
     remindAt = set['remindAt'] as int? ?? 540;
     riseOn = set['riseOn'] as bool? ?? false;
     rise = (set['rise'] as num? ?? 8).toDouble();
@@ -122,7 +140,7 @@ class Store extends ChangeNotifier {
         'log': log,
         'goals': goals,
         'settings': {
-          'symbol': symbol, 'theme': theme.name, 'look': look, 'remindAt': remindAt, //
+          'symbol': symbol, 'theme': theme.name, 'look': look, 'name': name, 'welcomed': welcomed, 'remindAt': remindAt, //
           'riseOn': riseOn, 'rise': rise, 'investOn': investOn, 'invest': invest,
         },
       });
@@ -312,6 +330,7 @@ class Store extends ChangeNotifier {
     final goal = goalText(p.total.last);
     return {
       'symbol': symbol,
+      'mood': look,
       'pays': [
         for (final (s, d) in upcoming(today, today.add(const Duration(days: 100))).take(150))
           {

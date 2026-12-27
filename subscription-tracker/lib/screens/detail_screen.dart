@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../engine.dart';
+import '../icons.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'edit_screen.dart';
+import 'wallet_screen.dart' show CardFace;
 
 class DetailScreen extends StatelessWidget {
   final String id;
@@ -20,183 +22,146 @@ class DetailScreen extends StatelessWidget {
         double sum(bool saved) =>
             mine.where((e) => e.saved == saved).fold(0, (a, e) => a + e.amount);
         final future = store.projection(only: [s]).total.last;
-        final reminders = ([...s.remind]..sort())
-            .map((n) => n == 0 ? 'same day' : n == 1 ? '1 day' : '$n days')
+        final before = ([...s.remind]..sort())
+            .map((n) => n == 0 ? 'On the day' : n == 1 ? '1 day before' : '$n days before')
             .join(', ');
+        final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+        final when = whenText(s.nextDue);
 
-        Widget fact(String k, String v) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        Widget stat(String label, String value, {bool lead = false}) => Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                    color: lead ? p.accentSoft : p.surface, borderRadius: BorderRadius.circular(rCard)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: TextStyle(fontSize: 14, color: p.mute)),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                      height: MediaQuery.textScalerOf(context).scale(31), child: Figure(value, size: 27)),
+                ]),
+              ),
+            );
+        Widget fact(IconData i, String k, String v) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               child: Row(children: [
-                Text(k, style: TextStyle(fontSize: 15, color: p.mute)),
-                const SizedBox(width: 16),
+                Icon(i, size: 22, color: p.mute),
+                const SizedBox(width: 14),
+                Text(k, style: TextStyle(fontSize: 15.5, color: p.mute)),
+                const SizedBox(width: 14),
                 Expanded(
                     child: Text(v,
                         textAlign: TextAlign.end,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))),
               ]),
             );
 
         return Scaffold(
-          appBar: AppBar(actions: [
-            IconButton(
-                tooltip: 'Edit',
-                onPressed: () => Navigator.push(
-                    context, MaterialPageRoute<void>(builder: (_) => EditScreen(sub: s))),
-                icon: const Icon(Icons.edit_outlined)),
-            IconButton(
-                tooltip: 'Delete',
-                onPressed: () async {
-                  final ok = await confirm(
-                      context,
-                      'Delete ${s.name}?',
-                      'Its payment history goes too, and this cannot be undone. '
-                          'To keep the history, cancel it instead.',
-                      'Delete');
-                  if (!ok || !context.mounted) return;
-                  Navigator.pop(context);
-                  store.remove(s);
-                },
-                icon: const Icon(Icons.delete_outline_rounded)),
-            const SizedBox(width: 4),
-          ]),
-          body: ListView(padding: const EdgeInsets.only(bottom: 40), children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-              child: GlassCard(
-                padding: const EdgeInsets.all(20),
-                child: Column(children: [
-                  Row(children: [
-                    Mono(s, size: 60),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(s.name,
-                            style: const TextStyle(
-                                fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 6, runSpacing: 6, children: [
-                          if (s.trial) Tag('Free trial', color: p.warn, icon: Icons.hourglass_bottom_rounded),
-                          if (!s.active)
-                            Tag(s.status == SubStatus.paused ? 'Paused' : 'Cancelled', color: p.mute),
-                          Tag(s.category, color: p.sub(s.color)),
-                        ]),
-                      ]),
-                    ),
-                  ]),
-                  const SizedBox(height: 22),
-                  Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        BigFigure(store.fmt(s.amount), size: 40),
-                        Text(s.cycleText,
-                            style: TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w600, color: p.mute)),
-                      ]),
-                    ),
-                    if (s.active)
-                      ProgressRing(
-                        value: cycleProgress(s),
-                        size: 92,
-                        stroke: 9,
-                        colors: [p.sub(s.color)],
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text('${s.nextDue.difference(today).inDays}',
-                              textScaler: TextScaler.noScaling,
-                              style: const TextStyle(
-                                  fontSize: 24, height: 1.1, fontWeight: FontWeight.w800)),
-                          Text(s.nextDue.difference(today).inDays == 1 ? 'day left' : 'days left',
-                              textScaler: TextScaler.noScaling,
-                              style: TextStyle(fontSize: 11, color: p.mute)),
-                        ]),
-                      ),
-                  ]),
-                ]),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: IntrinsicHeight(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(
-                    child: StatTile(
-                        color: p.sub(s.color),
-                        icon: Icons.trending_up_rounded,
-                        value: store.big(future),
-                        label: s.active ? 'In 20 years' : 'Avoided in 20 years'),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: s.active
-                        ? StatTile(
-                            color: p.accent,
-                            icon: Icons.receipt_long_rounded,
-                            value: store.fmt(sum(false)),
-                            label: 'Paid so far',
-                            sub: 'since you added it')
-                        : StatTile(
-                            color: p.good,
-                            icon: Icons.savings_outlined,
-                            value: store.fmt(sum(true)),
-                            label: 'Saved so far'),
-                  ),
-                ]),
-              ),
-            ),
-            Rows([
-              if (s.active)
-                fact(s.trial ? 'Free trial ends' : 'Next deduction', whenText(s.nextDue) == niceDate(s.nextDue)
-                    ? niceDate(s.nextDue)
-                    : '${whenText(s.nextDue)}, ${niceDate(s.nextDue)}')
-              else
-                fact(s.status == SubStatus.paused ? 'Paused since' : 'Cancelled on',
-                    niceDate(s.statusSince ?? today)),
-              if (!s.active && sum(false) > 0) fact('Paid before that', store.fmt(sum(false))),
-              if (s.active && sum(true) > 0) fact('Saved while paused', store.fmt(sum(true))),
-              if (s.payWith.isNotEmpty) fact('Paid with', s.payWith),
-              if (s.active) fact('Reminder', reminders.isEmpty ? 'Off' : '$reminders before'.replaceFirst('same day before', 'same day')),
+          body: PlainPage(
+            title: '',
+            bottom: 32,
+            leading: const BackBtn(),
+            trailing: Row(children: [
+              RoundBtn(Ph.pencilSimple, 'Edit', () => Navigator.push(context, to<void>(EditScreen(sub: s)))),
+              const SizedBox(width: 8),
+              RoundBtn(Ph.trash, 'Delete', () async {
+                final ok = await confirm(
+                    context,
+                    'Delete ${s.name}?',
+                    'Its payment history goes too, and this cannot be undone. '
+                        'To keep the history, mark it as cancelled instead.',
+                    'Delete');
+                if (!ok || !context.mounted) return;
+                Navigator.pop(context);
+                store.remove(s);
+              }),
             ]),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: s.active
-                  ? Row(children: [
-                      Expanded(
-                          child: OutlinedButton(
-                              onPressed: () {
-                                store.setStatus(s, SubStatus.paused);
-                                toast(context, '${s.name} paused. Reminders are off');
-                              },
-                              child: const Text('Pause'))),
-                      const SizedBox(width: 12),
-                      Expanded(
-                          child: OutlinedButton(
-                              onPressed: () async {
-                                final ok = await confirm(
-                                    context,
-                                    'Mark ${s.name} as cancelled?',
-                                    'This app only keeps track. Make sure you also cancel it with '
-                                        '${s.name} itself, or you will still be charged.',
-                                    'Mark cancelled');
-                                if (ok) store.setStatus(s, SubStatus.cancelled);
-                              },
-                              child: const Text('I cancelled it'))),
-                    ])
-                  : GradientButton(
-                      icon: Icons.play_arrow_rounded,
-                      label: 'Start again',
-                      onPressed: () {
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                child: Hero(
+                  tag: 'card$id',
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: CardFace(s, amount: store.fmt(s.amount), height: 196 * scale),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Row(children: [
+                  stat(s.active ? 'In 20 years' : 'Avoided in 20 years', store.big(future), lead: true),
+                  const SizedBox(width: 10),
+                  s.active
+                      ? stat('Paid so far', store.fmt(sum(false)))
+                      : stat('Saved so far', store.fmt(sum(true))),
+                ]),
+              ),
+              Block([
+                if (s.active)
+                  fact(s.trial ? Ph.hourglassMedium : Ph.calendarBlank,
+                      s.trial ? 'Free trial ends' : 'Next deduction',
+                      when == niceDate(s.nextDue) ? when : '$when, ${niceDate(s.nextDue)}')
+                else
+                  fact(s.status == SubStatus.paused ? Ph.pause : Ph.prohibit,
+                      s.status == SubStatus.paused ? 'Paused since' : 'Cancelled on',
+                      niceDate(s.statusSince ?? today)),
+                if (s.active) fact(Ph.bell, 'Reminder', before.isEmpty ? 'Off' : before),
+                if (s.payWith.isNotEmpty) fact(Ph.creditCard, 'Paid with', s.payWith),
+                fact(categoryIcons[s.category] ?? Ph.squaresFour, 'Category', s.category),
+                if (!s.active && sum(false) > 0) fact(Ph.receipt, 'Paid before that', store.fmt(sum(false))),
+                if (s.active && sum(true) > 0)
+                  fact(Ph.piggyBank, 'Saved while paused', store.fmt(sum(true))),
+              ]),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: s.active
+                    ? Row(children: [
+                        Expanded(
+                          child: Ghost('Pause', icon: Ph.pause, onTap: () {
+                            store.setStatus(s, SubStatus.paused);
+                            toast(context, '${s.name} paused. Reminders are off');
+                          }),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Ghost('I cancelled it', onTap: () async {
+                            final ok = await confirm(
+                                context,
+                                'Mark ${s.name} as cancelled?',
+                                'This app only keeps track. Cancel it with ${s.name} too, '
+                                    'or you will still be charged.',
+                                'Mark cancelled');
+                            if (ok) store.setStatus(s, SubStatus.cancelled);
+                          }),
+                        ),
+                      ])
+                    : Cta('Start again', icon: Ph.play, onTap: () {
                         store.setStatus(s, SubStatus.active);
                         toast(context, '${s.name} is active. Next deduction ${niceDate(s.nextDue)}');
                       }),
-            ),
-            if (mine.isNotEmpty) ...[
-              const SectionHeader('History'),
-              Rows([
-                for (final e in mine.take(60))
-                  fact(niceDate(e.date), e.saved ? '${store.fmt(e.amount)} saved' : store.fmt(e.amount)),
-              ]),
+              ),
+              if (mine.isNotEmpty) ...[
+                const Title2('History'),
+                Block([
+                  for (final e in mine.take(60))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                      child: Row(children: [
+                        Expanded(
+                            child: Text(niceDate(e.date), style: TextStyle(fontSize: 15.5, color: p.mute))),
+                        Text(e.saved ? '${store.fmt(e.amount)} saved' : store.fmt(e.amount),
+                            style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: figures,
+                                color: e.saved ? p.goodInk : p.ink)),
+                      ]),
+                    ),
+                ]),
+              ],
             ],
-          ]),
+          ),
         );
       });
 }

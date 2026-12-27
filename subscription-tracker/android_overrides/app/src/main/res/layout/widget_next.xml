@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="16dp">
+    android:background="@drawable/widget_dusk" android:orientation="vertical" android:padding="16dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
         <TextView android:id="@+id/left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:textColor="@color/w_ink" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginEnd="8dp" android:text="" />
         <TextView android:id="@+id/left_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/w_mute" android:maxLines="1" android:ellipsize="end" android:paddingBottom="4dp" android:text="left this month" />

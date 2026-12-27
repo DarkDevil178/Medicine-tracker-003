@@ -71,24 +71,24 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
-          flutter build apk --release --build-number=${{ github.run_number }} --build-name=0.1.${{ github.run_number }}
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=2.0.${{ github.run_number }}
 
       - name: Name the APK
         run: |
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/SubscriptionTracker-v0.1.${{ github.run_number }}.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/SubscriptionTracker-v2.0.${{ github.run_number }}.apk
 
       - name: Keep APK as build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SubscriptionTracker-v0.1.${{ github.run_number }}
+          name: SubscriptionTracker-v2.0.${{ github.run_number }}
           path: subscription-tracker/dist/*.apk
 
       - name: Publish release for phone download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: subscription-build-${{ github.run_number }}
-          name: "Subscription Tracker v0.1.${{ github.run_number }}"
+          name: "Subscription Tracker v2.0.${{ github.run_number }}"
           body: |
             Download the APK below on your Android phone and tap it to install.
             Built from commit ${{ github.sha }}.

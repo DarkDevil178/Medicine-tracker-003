@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="w_surface">#FFFFFF</color>
-    <color name="w_ink">#121316</color>
-    <color name="w_mute">#5F626B</color>
-    <color name="s0">#257DE0</color>
-    <color name="s1">#F47230</color>
-    <color name="s2">#00B894</color>
-    <color name="s3">#F2A600</color>
+    <color name="w_ink">#F7FAFA</color>
+    <color name="w_mute">#CFDCDD</color>
+    <color name="w_rest">#8C979C</color>
+    <color name="s0">#4A98F2</color>
+    <color name="s1">#F47A3C</color>
+    <color name="s2">#14B99B</color>
+    <color name="s3">#EBA81E</color>
     <color name="s4">#EE7FAC</color>
-    <color name="s5">#008A17</color>
-    <color name="s6">#6A4CE2</color>
-    <color name="s7">#EC4647</color>
+    <color name="s5">#3FB34F</color>
+    <color name="s6">#9887EF</color>
+    <color name="s7">#EE5F5B</color>
 </resources>
