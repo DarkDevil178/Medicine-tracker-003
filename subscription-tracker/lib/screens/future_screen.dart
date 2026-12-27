@@ -202,7 +202,9 @@ class _FutureScreenState extends State<FutureScreen> with SingleTickerProviderSt
                               ? best.$1.name
                               : '${best.$2} × ${best.$1.name}',
                       label: 'Could have bought',
-                      sub: best == null ? null : 'at ${store.big(best.$1.price)} each',
+                      sub: best == null ? null : best.$2 == 1
+                          ? 'at ${store.big(best.$1.price)}'
+                          : 'at ${store.big(best.$1.price)} each',
                     ),
                   ),
                   const SizedBox(width: 12),

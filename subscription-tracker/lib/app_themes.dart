@@ -444,6 +444,18 @@ ThemeData buildTheme(AppPalette p) {
           s.contains(WidgetState.selected) ? p.accent : p.textSecondary.withValues(alpha: 0.25)),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
+    sliderTheme: SliderThemeData(
+      trackHeight: 6,
+      activeTrackColor: p.accent,
+      inactiveTrackColor: p.line,
+      thumbColor: p.accent,
+      overlayColor: p.accentSoft,
+      activeTickMarkColor: Colors.transparent,
+      inactiveTickMarkColor: Colors.transparent,
+      valueIndicatorColor: p.text,
+      valueIndicatorTextStyle:
+          TextStyle(fontFamily: appFont, fontWeight: FontWeight.w700, color: p.surface),
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: p.accent,
       linearTrackColor: p.textSecondary.withValues(alpha: 0.18),

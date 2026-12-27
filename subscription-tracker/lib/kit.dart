@@ -378,11 +378,16 @@ class StatTile extends StatelessWidget {
         children: [
           Icon(icon, size: 22, color: ink),
           const SizedBox(height: 14),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value,
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: p.text, letterSpacing: -1)),
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(38),
+            width: double.infinity,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value,
+                  style: TextStyle(
+                      fontSize: 28, fontWeight: FontWeight.w800, color: p.text, letterSpacing: -1)),
+            ),
           ),
           const SizedBox(height: 2),
           Text(label,
@@ -472,15 +477,17 @@ class GlassNavBar extends StatelessWidget {
                               size: 22, color: i == index ? ink : p.textSecondary),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
                           items[i].$3,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
                             color: i == index ? p.text : p.textSecondary,
                           ),
+                        ),
                         ),
                       ],
                     ),

@@ -122,6 +122,8 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.only(left: 10),
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
           child: Row(children: [
             Expanded(
                 child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
@@ -130,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
             arrow(Icons.chevron_left_rounded, 'Previous week', -7),
             arrow(Icons.chevron_right_rounded, 'Next week', 7),
           ]),
+          ),
         ),
         GestureDetector(
           onHorizontalDragEnd: (d) {
@@ -347,6 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _future(BuildContext context, Projection proj) {
     final p = Pal.of(context);
     final goal = store.bestGoal(proj.total.last);
+    final goalText = store.goalText(proj.total.last);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: GlassCard(
@@ -366,7 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     BigFigure(store.big(proj.total.last), size: 32),
                     if (goal != null) ...[
                       const SizedBox(height: 8),
-                      Tag(goal.$1.name, color: p.accent, icon: goalIcons[goal.$1.icon]),
+                      Tag('Enough for a $goalText', color: p.accent, icon: goalIcons[goal.$1.icon]),
                     ],
                   ]),
                 ),
