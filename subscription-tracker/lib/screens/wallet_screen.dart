@@ -145,16 +145,17 @@ class _WalletScreenState extends State<WalletScreen> {
                 HapticFeedback.selectionClick();
                 Navigator.push(context, to<void>(DetailScreen(id: s.id)));
               },
+              footer: list.length < 2
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 18, 8, 0),
+                      child: Text(
+                          '${list.length} cards. Swipe the front one down to send it to the back, or up to bring it back.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 14, height: 1.4, color: p.mute)),
+                    ),
             ),
           ),
-          if (list.length > 1)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-              child: Text(
-                  '${list.length} cards. Swipe the front one down to send it to the back, or up to bring it back.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, height: 1.4, color: p.mute)),
-            ),
         ]);
       });
 }

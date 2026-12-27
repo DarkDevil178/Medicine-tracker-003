@@ -15,12 +15,16 @@ class Deck extends StatefulWidget {
   final double cardHeight;
   final Widget Function(Sub) face;
   final ValueChanged<Sub> onOpen;
+
+  /// Sits below the pile, and under any card on its way past.
+  final Widget? footer;
   const Deck(
       {super.key,
       required this.subs,
       required this.cardHeight,
       required this.face,
-      required this.onOpen});
+      required this.onOpen,
+      this.footer});
   @override
   State<Deck> createState() => _DeckState();
 }
@@ -144,9 +148,13 @@ class _DeckState extends State<Deck> with SingleTickerProviderStateMixin {
               CustomSemanticsAction(label: 'Send the front card to the back'): _sendBack,
               CustomSemanticsAction(label: 'Bring the last card to the front'): _bringForward,
             },
-      child: SizedBox(
-        height: peek * strip + h,
-        child: AnimatedBuilder(
+      child: Stack(clipBehavior: Clip.none, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(height: peek * strip + h),
+          if (widget.footer != null) widget.footer!,
+        ]),
+        Positioned.fill(
+          child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
             final v = _c.value;
@@ -214,7 +222,8 @@ class _DeckState extends State<Deck> with SingleTickerProviderStateMixin {
             ]);
           },
         ),
-      ),
+        ),
+      ]),
     );
   }
 }

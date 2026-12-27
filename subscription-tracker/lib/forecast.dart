@@ -182,16 +182,16 @@ class _FourMonths extends CustomPainter {
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round);
     final biggest = pays.fold<double>(0, (a, p) => math.max(a, p.$3));
-    // Payments close together climb, so none hides another.
+    // Neighbours may overlap a little; one that would be mostly hidden sits above.
     final placed = <(Offset, double)>[];
     for (final (m, d, amt, c, done) in pays) {
       final r = 5 + 7 * math.sqrt(biggest <= 0 ? 0 : amt / biggest);
       var o = Offset(x(m, d), y);
       for (var tries = 0; tries < 6; tries++) {
-        final hit = placed.where((q) => (q.$1 - o).distance < q.$2 + r + 1).toList();
+        final hit = placed.where((q) => (q.$1 - o).distance < (q.$2 + r) * 0.62).toList();
         if (hit.isEmpty || o.dy - r < 8) break;
         final q = hit.first;
-        final dx = q.$1.dx - o.dx, reach = q.$2 + r + 1.5;
+        final dx = q.$1.dx - o.dx, reach = (q.$2 + r) * 0.95;
         o = Offset(o.dx, q.$1.dy - math.sqrt(math.max(0, reach * reach - dx * dx)));
       }
       placed.add((o, r));
