@@ -37,7 +37,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
 
-    Future<void> shoot(String name, Widget home, {bool dark = false, Future<void> Function()? act}) async {
+    Future<void> shoot(String name, Widget home, {bool dark = false, Future<void> Function()? act, bool tail = true}) async {
       await tester.pumpWidget(MaterialApp(
           key: UniqueKey(),
           debugShowCheckedModeBanner: false,
@@ -46,8 +46,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 2));
       if (act != null) await act();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(seconds: 2));
+      if (tail) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(seconds: 2));
+      }
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     }
 
@@ -89,6 +91,42 @@ void main() {
     await shoot('10_calendar_dark', const Shell(tab: 1), dark: true);
     await shoot('11_wallet_light', const Shell(tab: 3));
     await shoot('12_wallet_dark', const Shell(tab: 3), dark: true);
+    await shoot('12b_wallet_drag', const Shell(tab: 3), dark: true, act: () async {
+      final g = await tester.startGesture(tester.getCenter(find.text('Music family plan')));
+      for (var i = 0; i < 6; i++) {
+        await g.moveBy(const Offset(0, 22));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    });
+    for (final ms in [160, 330]) {
+      await tester.pumpWidget(const SizedBox());
+      await shoot('12c_wallet_move$ms', const Shell(tab: 3), dark: true, tail: false, act: () async {
+        await tester.drag(find.text('Music family plan'), const Offset(0, 150));
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: ms));
+      });
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await shoot('12d_wallet_after', const Shell(tab: 3), dark: true, act: () async {
+      await tester.drag(find.text('Music family plan'), const Offset(0, 150));
+      await tester.pump();
+    });
+    await shoot('02b_home_month', const Shell(), dark: true, act: () => tester.tap(find.text('Jan')));
+    final keep = store.subs;
+    store.subs = [
+      Sub(id: 'a', name: 'Prime Video', amount: 2500, cycle: Cycle.year, nextDue: day(2027, 1, 1), color: 0, payWith: 'UPI'),
+      Sub(id: 'b', name: 'Claude', amount: 2000, nextDue: day(2027, 1, 13), color: 2, payWith: 'UPI'),
+      Sub(id: 'c', name: 'Netflix', amount: 199, nextDue: day(2027, 1, 20), color: 7, payWith: 'UPI'),
+    ];
+    final log = store.log;
+    store.log = [];
+    clock = () => DateTime(2026, 12, 27, 15);
+    await shoot('02c_home_yours', const Shell(), dark: true);
+    await shoot('12e_wallet_yours', const Shell(tab: 3), dark: true);
+    clock = () => DateTime(2026, 12, 14, 9, 30);
+    store.subs = keep;
+    store.log = log;
+
     await shoot('13_add', const EditScreen());
     await shoot('14_edit_dark', EditScreen(sub: store.subs[3]), dark: true);
     await shoot('15_detail_light', DetailScreen(id: store.subs.first.id));

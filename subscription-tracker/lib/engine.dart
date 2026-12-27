@@ -36,7 +36,9 @@ DateTime addMonths(DateTime d, int months, [int? anchorDay]) {
 
 String niceDate(DateTime d) {
   final base = '${d.day} ${monthShort(d.month)}';
-  return d.year == today.year ? base : '$base ${d.year}';
+  // The year is only worth showing when it could be misread.
+  final near = d.difference(today).inDays.abs() < 300;
+  return near || d.year == today.year ? base : '$base ${d.year}';
 }
 
 /// "Today", "Tomorrow", "In 5 days", or a date.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../deck.dart';
 import '../engine.dart';
 import '../icons.dart';
 import '../store.dart';
@@ -95,9 +96,9 @@ class _WalletScreenState extends State<WalletScreen> {
   Widget build(BuildContext context) => Live((context) {
         final p = Pal.of(context);
         final list = store.subs.where((s) => s.status == _show).toList()
-          ..sort((a, b) => b.perMonth.compareTo(a.perMonth));
+          ..sort((a, b) => a.nextDue.compareTo(b.nextDue)); // due soonest in front
         final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-        final h = 196.0 * scale, strip = 70.0 * scale;
+        final h = 196.0 * scale;
 
         return PlainPage(title: 'Wallet', children: [
           Padding(
@@ -129,37 +130,31 @@ class _WalletScreenState extends State<WalletScreen> {
                 }),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(children: [
-              for (final (i, s) in list.indexed)
-                TweenAnimationBuilder<double>(
-                  key: ValueKey('${_show.name}${s.id}'),
-                  // Cards deal out from the top of the stack.
-                  tween: Tween(begin: still(context) ? 1 : 0, end: 1),
-                  duration: Duration(milliseconds: 420 + 45 * i.clamp(0, 8)),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, v, child) =>
-                      Transform.translate(offset: Offset(0, -60 * i.clamp(0, 6) * (1 - v)), child: child),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: i == list.length - 1 ? 1 : strip / h,
-                    child: Press(
-                      label: '${s.name}, ${store.fmt(s.amount)} ${s.cycleText}',
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        Navigator.push(context, to<void>(DetailScreen(id: s.id)));
-                      },
-                      child: Hero(
-                        tag: 'card${s.id}',
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: CardFace(s, amount: store.fmt(s.amount), height: h),
-                        ),
-                      ),
-                    ),
-                  ),
+            child: Deck(
+              key: ValueKey(_show),
+              subs: list,
+              cardHeight: h,
+              face: (s) => Hero(
+                tag: 'card${s.id}',
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: CardFace(s, amount: store.fmt(s.amount), height: h),
                 ),
-            ]),
+              ),
+              onOpen: (s) {
+                HapticFeedback.selectionClick();
+                Navigator.push(context, to<void>(DetailScreen(id: s.id)));
+              },
+            ),
           ),
+          if (list.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+              child: Text(
+                  '${list.length} cards. Swipe the front one down to send it to the back, or up to bring it back.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, height: 1.4, color: p.mute)),
+            ),
         ]);
       });
 }

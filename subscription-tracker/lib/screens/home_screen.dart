@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../engine.dart';
+import '../forecast.dart';
 import '../graph.dart';
 import '../icons.dart';
 import '../store.dart';
@@ -16,12 +17,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Live((context) {
-        final t = today;
-        final from = day(t.year, t.month, 1), to0 = addMonths(from, 1);
-        final paid = store.paidBetween(from, to0);
-        final left = store.upcoming(t, to0);
-        final paidSum = paid.fold<double>(0, (a, e) => a + e.amount);
-        final leftSum = left.fold<double>(0, (a, e) => a + e.$1.amount);
         final empty = store.subs.isEmpty;
         void open(Sub s) => Navigator.push(context, to<void>(DetailScreen(id: s.id)));
 
@@ -50,43 +45,8 @@ class HomeScreen extends StatelessWidget {
                       TextStyle(fontSize: 17, height: 1.45, color: Pal.white.withValues(alpha: 0.86))),
               const SizedBox(height: 90),
             ] else ...[
-              const SizedBox(height: 38),
-              Text('Left to pay in ${monthNames[t.month - 1]}',
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w500, color: Pal.white.withValues(alpha: 0.86))),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Rolling(leftSum, store.fmt, size: 72, color: Pal.white),
-              ),
-              const SizedBox(height: 6),
-              Text('${store.fmt(paidSum)} of ${store.fmt(paidSum + leftSum)} already deducted',
-                  style: TextStyle(fontSize: 15, color: Pal.white.withValues(alpha: 0.86))),
-              const SizedBox(height: 26),
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Press(
-                  label: 'This month day by day, ${left.length} payments to come. Opens the calendar',
-                  onTap: () => openTab(1),
-                  child: Container(
-                    height: 122,
-                    padding: const EdgeInsets.fromLTRB(4, 10, 4, 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF06161D).withValues(alpha: 0.42),
-                      borderRadius: BorderRadius.circular(rCard),
-                      border: Border.all(color: Pal.white.withValues(alpha: 0.12)),
-                    ),
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: MonthLine([
-                        for (final e in paid)
-                          (e.date.day, e.amount, store.byId(e.subId)?.color ?? -1, true),
-                        for (final (s, d) in left) (d.day, s.amount, s.color, false),
-                      ], daysInMonth(t.year, t.month), t.day),
-                    ),
-                  ),
-                ),
-              ),
+              const SizedBox(height: 32),
+              const Forecast(),
               const SizedBox(height: 26),
             ],
           ]),

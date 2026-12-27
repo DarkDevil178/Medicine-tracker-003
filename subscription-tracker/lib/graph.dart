@@ -221,11 +221,13 @@ class MonthLine extends CustomPainter {
       canvas.drawCircle(
           Offset(x(d), y), 1.4, Paint()..color = Pal.white.withValues(alpha: d < now ? 0.3 : 0.6));
     }
-    canvas.drawLine(Offset(x(now), 6), Offset(x(now), y + 7),
-        Paint()
-          ..color = Pal.white
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round);
+    if (now > 0) {
+      canvas.drawLine(Offset(x(now), 6), Offset(x(now), y + 7),
+          Paint()
+            ..color = Pal.white
+            ..strokeWidth = 2
+            ..strokeCap = StrokeCap.round);
+    }
     final biggest = pays.fold<double>(0, (a, p) => math.max(a, p.$2));
     final used = <int, double>{};
     for (final (d, amt, c, done) in pays) {
@@ -249,9 +251,9 @@ class MonthLine extends CustomPainter {
     }
 
     for (final d in [1, 10, 20, days]) {
-      if ((x(d) - x(now)).abs() > 34) label('$d', x(d));
+      if (now == 0 || (x(d) - x(now)).abs() > 34) label('$d', x(d));
     }
-    label('Today', x(now), FontWeight.w600);
+    if (now > 0) label('Today', x(now), FontWeight.w600);
   }
 
   @override
