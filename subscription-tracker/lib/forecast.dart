@@ -45,7 +45,10 @@ class _ForecastState extends State<Forecast> {
             : 'To pay in $month';
     final count = shown.length == 1 ? '1 payment' : '${shown.length} payments';
     final who = [
-      for (final n in {for (final e in shown) e.$1.name}) n,
+      for (final n in {
+        for (final e in [...shown]..sort((a, b) => b.$1.amount.compareTo(a.$1.amount))) e.$1.name
+      })
+        n,
     ];
     final note = shown.isEmpty
         ? (i == 0 && paidSum > 0 ? '${store.fmt(paidSum)} already deducted' : 'Nothing to pay')
@@ -115,7 +118,7 @@ class _ForecastState extends State<Forecast> {
                       setState(() => _pick = i == m ? null : m);
                     },
                     child: AnimatedOpacity(
-                      opacity: i == null || i == m ? 1 : 0.4,
+                      opacity: i == null || i == m ? 1 : 0.55,
                       duration: const Duration(milliseconds: 200),
                       child: _bar(starts[m], sums[m], blocks[m], tallest, grow, i == m),
                     ),
